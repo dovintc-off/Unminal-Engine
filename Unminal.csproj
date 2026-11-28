@@ -35,12 +35,4 @@
     <EmbeddedResource Include="Assets\shaders\*.*" />
     <EmbeddedResource Include="Assets\build.json" />
   </ItemGroup>
-  <!-- <Target Name="DeployGame" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
-    <RemoveDir Directories="F:\src\C#\GameOnUnminal\bin"/>
-    <Copy 
-      SourceFiles="@(FilesToDeploy)" 
-      DestinationFolder="F:\src\C#\GameOnUnminal\bin\%(RecursiveDir)" 
-      SkipUnchangedFiles="true"
-    />
-  </Target> -->
 </Project>

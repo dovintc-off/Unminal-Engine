@@ -26,7 +26,7 @@ public class Atlas : IDisposable
 
     private void GenerateAtlas(string fontPath, int fontSize) {
         using var pfc = new System.Drawing.Text.PrivateFontCollection();
-        pfc.AddFontFile(fontPath);
+        pfc.AddFontFile(Path.Combine(AppContext.BaseDirectory, fontPath));
         var family = pfc.Families[0];
 
         using var bitmap = new Bitmap(Width, Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);

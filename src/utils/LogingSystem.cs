@@ -4,13 +4,14 @@ using System.Runtime.CompilerServices;
 [SupportedOSPlatform("windows")]
 public static class Log {
     public enum LogType {
-        ERROR, INFO, WARNING, SUCCESS
+        ERROR, INFO, WARNING, SUCCESS, DEBUG
     }
 
     private static (string, int, string) prevlog;
     private static List<string> Logs = new List<string>();
 
     public static void Create(LogType Level, string LogText, bool CrashGame = false, string CrashError = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0){
+        if (!Engine.DebugMode && Level == LogType.DEBUG) return;
         (string prefix, string textcolor, string resetcolor, bool repeated) = BaseLog(Level, LogText, file, line);
         if (repeated) return;
         LogToSystemConsole(LogText, prefix, textcolor, resetcolor, CrashGame, CrashError: CrashError, file: file, line: line);
@@ -20,7 +21,7 @@ public static class Log {
 
     private static void LogToSystemConsole(string LogText, string prefix, string textcolor, string resetcolor, bool CrashGame = false, string CrashError = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0){
         string calledFileName = Path.GetFileName(file);
-        string FinalLogText = $"{prefix}{textcolor}{LogText}{resetcolor}Called in {calledFileName}:{line} ({Engine.Timer.Stop():f0} ms)";
+        string FinalLogText = $"{prefix}{textcolor}{LogText}{resetcolor} Called in {calledFileName}:{line} ({Engine.Timer.Stop():f0} ms)";
         Logs.Add(FinalLogText);
 
         Console.WriteLine(FinalLogText);
@@ -61,16 +62,23 @@ public static class Log {
         prevlog = (LogText, line, file);
         var (prefix, textcolor, resetcolor) = Level switch {
             LogType.ERROR => ("[#red][ERROR] ", "[#crimson]", " [#darkgrey]"),
-            LogType.INFO =>  ("[#cornflowerblue][INFO] ", "[#white]", " [#darkgrey]"),
-            LogType.WARNING => ("[#yellow][WARNING] ", "[#gold]", " [#darkgrey]"),
-            LogType.SUCCESS => ("[#green][SUCCESS]", "[#white]", "[#gray]"),
+            LogType.INFO =>  ("[#cornflowerblue][INFO] ", "[#white]", "[#darkgrey]"),
+            LogType.WARNING => ("[#yellow][WARNING] ", "[#gold]", "[#darkgrey]"),
+            LogType.SUCCESS => ("[#green][SUCCESS]", "[#white]", "[#darkgrey]"),
+            LogType.DEBUG => ("[#d46f11][DEBUG] ", "[#white]", "[#darkgrey]"),
             _ => ("[#white][LOG]", "[#white]", "[#white]")
         };
 
         return (prefix, textcolor, resetcolor, false);
     }
 
-    private static void SaveLog(string pathToFile = "Assets/data/Log.txt"){File.AppendAllLines(GetPath.GetPath.GetCorrectPath(pathToFile, true), Logs);}
-    private static void ClearFileLog(string pathToFile = "Assets/data/Log.txt"){File.WriteAllText(GetPath.GetPath.GetCorrectPath(pathToFile, true), "");}
+    private static void SaveLog(string pathToFile = "Assets/data/Log.txt"){
+        Log.Create(LogType.WARNING, "Эта функция временн не доступна");
+        // File.AppendAllLines(GetPath.GetPath.GetCorrectPath(pathToFile, true), Logs);
+    }
+    private static void ClearFileLog(string pathToFile = "Assets/data/Log.txt") {
+        File.WriteAllText(GetPath.GetPath.GetCorrectPath(pathToFile, true), "");
+        Log.Create(LogType.WARNING, "Эта функция временн не доступна");
+    }
     private static void ClearLog(){Logs.Clear();}
 }

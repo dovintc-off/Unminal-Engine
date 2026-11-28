@@ -27,22 +27,37 @@ public abstract class Primitive2D : IDisposable {
     protected void InitializeShader()
     {
         if (ShaderProgram != -1) return;
-        if (!File.Exists(pathVertex))
-        {
-            Log.Create(Log.LogType.ERROR, $"Cant load file '{pathVertex}' - cant exist");
-            return;
+
+        string vertCode = "";
+        string fragCode = "";
+
+        using Stream? vert = Main.ResourceManager.GetShader("base.vert");
+        using Stream? frag = Main.ResourceManager.GetShader("base.frag");
+
+        if (vert != null) {
+            using var readerVert = new StreamReader(vert);
+            vertCode = readerVert.ReadToEnd();
+            if (string.IsNullOrWhiteSpace(vertCode)) {
+                Log.Create(Log.LogType.ERROR, "Vertex shader is null or white space", true, "Vertex shader is null or white space");
+            }
+        } else {
+            Log.Create(Log.LogType.ERROR, "Vertex shader not found", true, "Vertex shader not found");
         }
-        if (!File.Exists(pathFragment))
-        {
-            Log.Create(Log.LogType.ERROR, $"Cant load file '{pathFragment}' - cant exist");
-            return; 
+
+        if (frag != null) {
+            using var readerFrag = new StreamReader(frag);
+            fragCode = readerFrag.ReadToEnd();
+            if (string.IsNullOrWhiteSpace(fragCode)) {
+                Log.Create(Log.LogType.ERROR, "Fragment shader is null or white space", true, "Fragment shader is null or white space");
+            }
+        } else {
+            Log.Create(Log.LogType.ERROR, "Fragment shader not found", true, "Fragment shader not found");
         }
-        string vertexSource = File.ReadAllText(pathVertex);
-        string fragmentSource = File.ReadAllText(pathFragment);
+
         int vertShader = GL.CreateShader(ShaderType.VertexShader);
         int fragShader = GL.CreateShader(ShaderType.FragmentShader);
-        GL.ShaderSource(vertShader, vertexSource);
-        GL.ShaderSource(fragShader, fragmentSource);
+        GL.ShaderSource(vertShader, vertCode);
+        GL.ShaderSource(fragShader, fragCode);
         GL.CompileShader(vertShader);
         GL.CompileShader(fragShader);
         CheckShaderCompilation(vertShader);

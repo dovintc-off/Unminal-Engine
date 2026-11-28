@@ -54,8 +54,32 @@ public class Text : IDisposable {
     }
 
     private int LoadShaderProgram(string vertPath, string fragPath) {
-        string vertCode = File.ReadAllText(vertPath);
-        string fragCode = File.ReadAllText(fragPath);
+        
+        string vertCode = "";
+        string fragCode = "";
+
+        using Stream? vert = Main.ResourceManager.GetShader("base.vert");
+        using Stream? frag = Main.ResourceManager.GetShader("base.frag");
+
+        if (vert != null) {
+            using var readerVert = new StreamReader(vert);
+            vertCode = readerVert.ReadToEnd();
+            if (string.IsNullOrWhiteSpace(vertCode)) {
+                Log.Create(Log.LogType.ERROR, "Vertex shader is null or white space", true, "Vertex shader is null or white space");
+            }
+        } else {
+            Log.Create(Log.LogType.ERROR, "Vertex shader not found", true, "Vertex shader not found");
+        }
+
+        if (frag != null) {
+            using var readerFrag = new StreamReader(frag);
+            fragCode = readerFrag.ReadToEnd();
+            if (string.IsNullOrWhiteSpace(fragCode)) {
+                Log.Create(Log.LogType.ERROR, "Fragment shader is null or white space", true, "Fragment shader is null or white space");
+            }
+        } else {
+            Log.Create(Log.LogType.ERROR, "Fragment shader not found", true, "Fragment shader not found");
+        }
 
         int vertShader = GL.CreateShader(ShaderType.VertexShader);
         GL.ShaderSource(vertShader, vertCode);

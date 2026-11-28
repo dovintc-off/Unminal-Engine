@@ -529,6 +529,10 @@ public static class ResourceManager {
         _projectName = _assembly.GetName().Name!;
         ReadBuild();
         _isLoaded = true;
+        if (_config == null || _config.fonts == null || _config.shaders == null || _config.textures == null) return;
+        foreach (var name in _assembly.GetManifestResourceNames()) {
+            Log.Create(Log.LogType.DEBUG, $"Доступные Embedded Resource:  [#darkgreen][[#green]{name}[#darkgreen]] ");
+        }
     }
 
     private static void ReadBuild() {
@@ -537,12 +541,12 @@ public static class ResourceManager {
         using Stream? stream =  _assembly!.GetManifestResourceStream(resourceName);
         // Проверяет что файл сборки не пуст
         if (stream == null) throw new Exception($"Build file is not found");
-        using StreamReader reader = new StreamReader(stream!);
+        using StreamReader reader = new StreamReader(stream);
         string buildInfo = reader.ReadToEnd();
-        _config = JsonSerializer.Deserialize<BuildConfig>(buildInfo)!;
+        _config = JsonSerializer.Deserialize<BuildConfig>(buildInfo);
     } 
 
-    // Чтение из раздела шрифтов
+    // Чтение из раздела шрифтов 
     public static Stream? GetFont(string _path) {
         Stream? streamer = null;
         IsInitedConfig();
@@ -610,6 +614,7 @@ public static class ResourceManager {
             IsInitedAssembly();
             // Создает объект класса Stream в случае не нахождения файла вернет null
             // Обязательно используете using чтобы Stream закрылся сам
+            Log.Create(Log.LogType.DEBUG, fullName);
             return _assembly!.GetManifestResourceStream(fullName);
         }
         return null;
