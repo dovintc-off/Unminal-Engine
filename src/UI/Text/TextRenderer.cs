@@ -5,6 +5,7 @@ namespace Unminal.UI.TextRender.TextRenderer;
 
 using Unminal.UI.TextRender.FontAtlas;
 using Unminal.Utils.Colors;
+using Unminal.Core.ResourcesManager;
 
 [SupportedOSPlatform("windows")]
 public class Text : IDisposable {
@@ -58,8 +59,8 @@ public class Text : IDisposable {
         string vertCode = "";
         string fragCode = "";
 
-        using Stream? vert = Main.ResourceManager.GetShader("base.vert");
-        using Stream? frag = Main.ResourceManager.GetShader("base.frag");
+        using Stream? vert = ResourceManager.GetShader("text.vert");
+        using Stream? frag = ResourceManager.GetShader("text.frag");
 
         if (vert != null) {
             using var readerVert = new StreamReader(vert);

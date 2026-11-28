@@ -3,6 +3,8 @@
 // See LICENSE file for details.
 namespace Unminal.Render.Primitive._2D;
 
+using Unminal.Core.ResourcesManager;
+
 [SupportedOSPlatform("windows")]
 public abstract class Primitive2D : IDisposable {
     protected int VBO;
@@ -24,15 +26,14 @@ public abstract class Primitive2D : IDisposable {
         InitializeShader();
     }
 
-    protected void InitializeShader()
-    {
+    protected void InitializeShader() {
         if (ShaderProgram != -1) return;
 
         string vertCode = "";
         string fragCode = "";
 
-        using Stream? vert = Main.ResourceManager.GetShader("base.vert");
-        using Stream? frag = Main.ResourceManager.GetShader("base.frag");
+        using Stream? vert = ResourceManager.GetShader("base.vert");
+        using Stream? frag = ResourceManager.GetShader("base.frag");
 
         if (vert != null) {
             using var readerVert = new StreamReader(vert);

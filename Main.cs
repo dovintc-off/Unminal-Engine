@@ -11,8 +11,8 @@ using Unminal.Render.Light;
 using Unminal.Render.Billboards;
 using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
-using System.Reflection;
-using System.Text.Json;
+using Unminal.Core.CLI;
+using Unminal.Core.ResourcesManager;
 
 [SupportedOSPlatform("windows")]
 public class Main : GameWindow {
@@ -63,6 +63,7 @@ public class Main : GameWindow {
 
     protected override void OnLoad() {
         base.OnLoad(); 
+        CLI.Load(Environment.GetCommandLineArgs());
         ResourceManager.Load();
         gameConsole = new Console();
         Engine.CurrentWindow = this;
@@ -439,190 +440,5 @@ public class Main : GameWindow {
             GL.DeleteQueries(GpuQueryCount, _gpuTimeQueries);
         if (_gpuPrimitiveQueriesSupported)
             GL.DeleteQueries(GpuQueryCount, _gpuPrimitiveQueries);
-    }
-}
-
-[SupportedOSPlatform("windows")]
-public static class CLI {
-    private static string[]? args;
-    private static bool IsLoaded = false;
-    public static void Load(string[] _args) {
-        if (!IsLoaded) {IsLoaded = true;}
-        else {
-            Log.Create(Log.LogType.ERROR, "Cant load args more than 1 time");
-            return;
-        }
-        args = _args;
-    
-        ParseArgs();
-
-    }
-
-    private static void ParseArgs() {
-        if (args != null && args.Length > 0)
-        for (int cArgs = 0;cArgs<args.Length;cArgs++) {
-            switch (args[cArgs]) {
-                case "--debug":
-                case "-debug":
-                case "debug":
-                    Log.Create(Log.LogType.INFO, "You enable debug mode (dev mode)");
-                    Engine.DebugMode = true;
-                    break;
-                case "--telemetry":
-                case "-telemetry":
-                case "telemetry":
-                    Log.Create(Log.LogType.INFO, "You enable telemetry");
-                    Log.Create(Log.LogType.WARNING, "This function may not work well. Don't rely solely on this data.");
-                    Engine.Telemetry = true;
-                    break;
-                case "help":
-                case "info":
-                    DrawInfoText();
-                    Log.Create(Log.LogType.ERROR, "You wanna exit? [Y/n]\n");
-                    string? input_help = System.Console.ReadLine();
-                    if (string.IsNullOrWhiteSpace(input_help)) {StopExecution("incorrect value entered");}
-                    if (input_help!.ToLower() == "y") {
-                        StopExecution("");
-                    } else if (input_help.ToLower() != "n") {StopExecution($"incorrect value entered {input_help}");}
-                    break;
-                default:
-                    Log.Create(Log.LogType.ERROR, "Command not found,\nyou wanna exit? [Y/n]\n");
-                    string? input_def = System.Console.ReadLine();
-                    if (string.IsNullOrWhiteSpace(input_def)) {StopExecution("incorrect value entered");}
-                    if (input_def!.ToLower() == "y") {
-                        DrawInfoText();
-                        StopExecution("");
-                    } else if (input_def.ToLower() != "n") {StopExecution($"incorrect value entered {input_def}");}
-                    break;
-            }
-        }
-    }
-    // This metod was stop runing of engine
-    private static void StopExecution(string Exception) {
-        if (!string.IsNullOrWhiteSpace(Exception)) {
-            Log.Create(Log.LogType.ERROR, Exception);
-        }
-        Environment.Exit(0);
-    }
-
-    private static void DrawInfoText() {
-        Console.WriteLine("\n\n[#white]This is [#cyan]Unminal Engine");
-        Console.WriteLine("[#white]Author: [#pink]Dov1ntc [#white]& Xwared Studio");
-        Console.WriteLine("[#white]See more about Unminal: https://github.com/dovintc-off/Unminal-Engine");
-        Console.WriteLine("[#white]Version: [#yellow]0.2.4-prerelease-2");
-        Console.WriteLine("[#white]Usage commands:");
-        Console.WriteLine("   [#cyan]-telemetry (run engine with telemetry)");
-        Console.WriteLine("   [#cyan]-debug (run engine with developer mode)");
-        Console.WriteLine("   [#cyan]help/info (show this text again)\n\n");
-    }
-}
-
-[SupportedOSPlatform("Windows")]
-public static class ResourceManager {
-    private static BuildConfig? _config;
-    private static Assembly? _assembly;
-    private static string? _projectName;
-    private static bool _isLoaded = false;
-    public static void Load() {
-        if (_isLoaded) {Log.Create(Log.LogType.ERROR, "Cant run more than 1 time"); return;}
-        _assembly = Assembly.GetExecutingAssembly();
-        _projectName = _assembly.GetName().Name!;
-        ReadBuild();
-        _isLoaded = true;
-        if (_config == null || _config.fonts == null || _config.shaders == null || _config.textures == null) return;
-        foreach (var name in _assembly.GetManifestResourceNames()) {
-            Log.Create(Log.LogType.DEBUG, $"Доступные Embedded Resource:  [#darkgreen][[#green]{name}[#darkgreen]] ");
-        }
-    }
-
-    private static void ReadBuild() {
-        string resourceName = $"{_projectName}.Assets.build.json";
-        IsInitedAssembly();
-        using Stream? stream =  _assembly!.GetManifestResourceStream(resourceName);
-        // Проверяет что файл сборки не пуст
-        if (stream == null) throw new Exception($"Build file is not found");
-        using StreamReader reader = new StreamReader(stream);
-        string buildInfo = reader.ReadToEnd();
-        _config = JsonSerializer.Deserialize<BuildConfig>(buildInfo);
-    } 
-
-    // Чтение из раздела шрифтов 
-    public static Stream? GetFont(string _path) {
-        Stream? streamer = null;
-        IsInitedConfig();
-        foreach (string path in _config!.fonts!) {
-            streamer = Get(path, _path, "fonts");
-            if (streamer != null) {
-                break;
-            }
-        }
-        return streamer;
-    }
-
-    // Чтение из раздела шейдеров
-    public static Stream? GetShader(string _path) {
-        Stream? streamer = null;
-        IsInitedConfig();
-        foreach (string path in _config!.shaders!) {
-            streamer = Get(path, _path, "shaders");
-            if (streamer != null) {
-                break;
-            }
-        }
-        return streamer;
-    }
-
-    // Чтение из раздела текстур
-    public static Stream? GetTexture(string _path) {
-        Stream? streamer = null;
-        IsInitedConfig();
-        foreach (string path in _config!.textures!) {
-            streamer = Get(path, _path, "textures");
-            if (streamer != null) {
-                break;
-            }
-        }
-        return streamer;
-    }
-    private static void IsInitedConfig() {
-        // Проверка на существование конфига
-        if (_config == null) {
-            Log.Create(Log.LogType.ERROR, "Build file is not readed");
-            throw new Exception("Build file is not readed");
-        }
-    }
-    private static void IsInitedAssembly() {
-        // Проверка на существование сборки
-        if (_assembly == null) {
-            Log.Create(Log.LogType.ERROR, "Assembly is not created");
-            throw new Exception("Assembly is not created");
-        }
-    }
-    private static Stream? Get(string path, string _path, string category) {
-        bool condition = path == _path;
-        // путь может придти в формате "path.file.txt" проверяем как file.txt так и полностью
-        int last = path.LastIndexOf('.');
-        if (!condition && last > 0) {
-            int second = path[..last].LastIndexOf('.');
-            // Проверка на нахождние второй точки (совмещено с приравниванием)
-            condition = second != -1 ? (path[second..] == _path) : false; 
-        }
-        
-        if (condition) {
-            // создает путь к ассету из данных
-            string fullName = $"{_projectName}.Assets.{category}.{_path}";
-            IsInitedAssembly();
-            // Создает объект класса Stream в случае не нахождения файла вернет null
-            // Обязательно используете using чтобы Stream закрылся сам
-            Log.Create(Log.LogType.DEBUG, fullName);
-            return _assembly!.GetManifestResourceStream(fullName);
-        }
-        return null;
-    }
-    // Для десереализации json файла с данными сборки ассетов
-    public class BuildConfig {
-        public string[]? fonts { get; set; }
-        public string[]? shaders { get; set; }
-        public string[]? textures { get; set; }
     }
 }
