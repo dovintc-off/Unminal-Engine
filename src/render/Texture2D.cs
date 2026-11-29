@@ -5,6 +5,8 @@ using StbImageSharp;
 
 namespace Unminal.Render.Texture;
 
+using Unminal.Core.ResourcesManager;
+
 [SupportedOSPlatform("windows")]
 public class Texture2D : IDisposable {
     public int Handle { get; private set; }
@@ -117,8 +119,8 @@ public class Texture2D : IDisposable {
         GL.Enable(EnableCap.DepthTest); 
     }
 
-
-    private static Texture2D LoadFromFile(string path) {
+    // load textures from: file, stream, internal files (correct variant)
+    private static Texture2D LoadFromStream(Stream textureStream) {
         int handle = GL.GenTexture();
         GL.BindTexture(TextureTarget.Texture2D, handle);
 
@@ -129,27 +131,63 @@ public class Texture2D : IDisposable {
 
         StbImage.stbi_set_flip_vertically_on_load(1);
         int width, height;
-        using (Stream stream = File.OpenRead(path)) {
-            ImageResult image = ImageResult.FromStream(stream, ColorComponents.RedGreenBlueAlpha);
+        try {
+            ImageResult image = ImageResult.FromStream(textureStream, ColorComponents.RedGreenBlueAlpha);    
             width = image.Width;
             height = image.Height;
 
             GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat.Rgba, 
-                          width, height, 0, 
-                          PixelFormat.Rgba, PixelType.UnsignedByte, image.Data);
+                            width, height, 0, 
+                            PixelFormat.Rgba, PixelType.UnsignedByte, image.Data);
+        } catch {
+            GL.DeleteTexture(handle);
+            throw;
+        } finally {
+            GL.BindTexture(TextureTarget.Texture2D, 0);   
         }
-
-        GL.BindTexture(TextureTarget.Texture2D, 0);
         return new Texture2D(handle, width, height);
     }
 
+    private static Texture2D LoadFromFile(string path) {
+        using Stream stream = File.OpenRead(path);
+        return LoadFromStream(stream);
+    }
+
+    private static Texture2D LoadFromInternalFile (string internalPath) {
+        using Stream? stream = ResourceManager.Get(internalPath);
+        if (stream == null) {
+            throw new Exception($"Internal file is not found: {internalPath}");
+        }
+        return LoadFromStream(stream);
+    }
+
+    // Create texture usage loading methods
     public static Texture2D GetOrCreateFileTexture(string path) {
         if (_fileCache.TryGetValue(path, out var cachedTexture))
             return cachedTexture;
 
-        Texture2D newTexture = LoadFromFile(path);
-        _fileCache.Add(path, newTexture);
-        return newTexture;
+        lock (_fileCache) {
+            if (_fileCache.TryGetValue(path, out cachedTexture))
+                return cachedTexture;
+
+            Texture2D newTexture = LoadFromFile(path);
+            _fileCache[path] = newTexture;
+            return newTexture;
+        }
+    }
+
+    public static Texture2D GetTextureFromInternalFiles(string internalPath) {
+        if (_fileCache.TryGetValue(internalPath, out var cachedTexture))
+            return cachedTexture;
+
+        lock (_fileCache) {
+            if (_fileCache.TryGetValue(internalPath, out cachedTexture))
+                return cachedTexture;
+
+            Texture2D newTexture = LoadFromInternalFile(internalPath);
+            _fileCache[internalPath] = newTexture;
+            return newTexture;
+        }
     }
 
     public static Texture2D GetOrCreateColorTexture(Vector4 color) {

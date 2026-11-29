@@ -9,6 +9,7 @@ using Unminal.Core.State;
 using Unminal.Render.Texture;
 using Unminal.Render.MeshProgram;
 using Unminal.Render.ShaderProgram;
+using Unminal.Core.ResourcesManager;
 
 [SupportedOSPlatform("windows")]
 public class Billboard {
@@ -68,8 +69,8 @@ public class Billboard {
         return this;
     }
 
-    public Billboard Texture(string texturePath) {
-        _activeTexture = Texture2D.GetOrCreateFileTexture(GetPath.GetCorrectPath(texturePath));
+    public Billboard Texture(string internalPath) {
+        _activeTexture = Texture2D.GetTextureFromInternalFiles(internalPath);
         return this;
     }
 

@@ -80,8 +80,8 @@ public class Main : GameWindow {
 
         GL.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
-        _loadingLogoTexture = Texture2D.GetOrCreateFileTexture(GetPath.GetCorrectPath("/Assets/textures/EngineLogo.png", true));
-        _loadingTextTexture = Texture2D.GetOrCreateFileTexture(GetPath.GetCorrectPath("/Assets/textures/loading.png", true));
+        _loadingLogoTexture = Texture2D.GetTextureFromInternalFiles("textures.EngineLogo.png");
+        _loadingTextTexture = Texture2D.GetTextureFromInternalFiles("textures.loading.png");
 
         DrawLoadingScreen(1f);
         Context.SwapBuffers();

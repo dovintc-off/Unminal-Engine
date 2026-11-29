@@ -2,6 +2,7 @@ namespace Unminal.Core.ResourcesManager;
 
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 [SupportedOSPlatform("Windows")]
 public static class ResourceManager {
@@ -84,9 +85,22 @@ public static class ResourceManager {
             throw new Exception("Assembly is not created");
         }
     }
+    // Для загрузки других файлов или по полному пути
+    public static Stream? Get(string path) {
+        path = Regex.Replace(path, @"[\\/]+", ".");
+        string fullName = $"{_projectName}.Assets.{path.TrimStart(".")}";
+        IsInitedAssembly();
+        Log.Create(Log.LogType.DEBUG, $"The resource [#darkgreen][[#green]{fullName}[#darkgreen]][#white] was requested");
+        // Создает объект класса Stream в случае не нахождения файла вернет null
+        // Обязательно используете using чтобы Stream закрылся сам
+        return _assembly!.GetManifestResourceStream(fullName);
+    }
+
     private static Stream? Get(string path, string _path, string category) {
+        _path = Regex.Replace(_path, @"[\\/]+", ".");
+        path  = Regex.Replace(path, @"[\\/]+", ".");
         bool condition = path == _path;
-        // путь может придти в формате "path.file.txt" проверяем как file.txt так и полностью
+        // путь может придти в формате "path.file.txt" проверяем как filed.txt так и полностью
         int last = path.LastIndexOf('.');
         if (!condition && last > 0) {
             int second = path[..last].LastIndexOf('.');
