@@ -81,18 +81,16 @@ public class Atlas : IDisposable
             currentX += wPixels + padding;
             if (hPixels > maxHeightInRow) maxHeightInRow = hPixels;
         }
-
-        string outputPath = $"debug/generated_atlas_{CountAtlases}.png";
-        CountAtlases=CountAtlases+1;
-        string? dirName = Path.GetDirectoryName(outputPath);
-        if (!string.IsNullOrEmpty(dirName))
-        {
-            Directory.CreateDirectory(dirName);
+        if (Engine.DebugMode) {
+            string outputPath = $"debug/generated_atlas_{CountAtlases}.png";
+            CountAtlases=CountAtlases+1;
+            string? dirName = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(dirName)) {
+                Directory.CreateDirectory(dirName);
+            }
+            bitmap.Save(outputPath, ImageFormat.Png);
+            Log.Create(Log.LogType.DEBUG, $"Font atlas saved to: {outputPath}");
         }
-        bitmap.Save(outputPath, ImageFormat.Png);
-#if DEBUG
-        Log.Create(Log.LogType.INFO, $"Font atlas saved to: {outputPath}");
-#endif
         LoadTextureToOpenGL(bitmap);
     }
 

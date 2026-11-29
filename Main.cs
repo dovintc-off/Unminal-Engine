@@ -354,6 +354,11 @@ public class Main : GameWindow {
         if (Engine.Telemetry) {
             _perfMonitor!.Dispose();
         }
+
+        string DebugDir = Path.Combine(Environment.CurrentDirectory, "./debug/");
+        if (Directory.Exists(DebugDir) && Engine.DebugMode) {
+            Directory.Delete(DebugDir, recursive: true);
+        }
     }
 
     protected override void OnMouseWheel(MouseWheelEventArgs e) {
