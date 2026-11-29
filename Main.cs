@@ -52,7 +52,8 @@ public class Main : GameWindow {
                 Location =  new Vector2i(Engine.ConfigManager.GetConfig<int>("LocationX"), Engine.ConfigManager.GetConfig<int>("LocationY")),
                 ClientSize = new Vector2i(Engine.ConfigManager.GetConfig<int>("Width"), Engine.ConfigManager.GetConfig<int>("Height")),
                 Title = Engine.ConfigManager.GetConfig<string>("Title"),
-                APIVersion = new Version(3, 3)
+                APIVersion = new Version(3, 3), 
+                StartVisible = false
             }
         )
     {
@@ -64,6 +65,7 @@ public class Main : GameWindow {
     protected override void OnLoad() {
         base.OnLoad(); 
         CLI.Load(Environment.GetCommandLineArgs());
+        this.IsVisible = true;
         ResourceManager.Load();
         gameConsole = new Console();
         Engine.CurrentWindow = this;

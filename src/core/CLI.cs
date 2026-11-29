@@ -16,6 +16,7 @@ public static class CLI {
     }
 
     private static void ParseArgs() {
+        bool HaveCommand = false;
         if (args != null && args.Length > 0)
         for (int cArgs = 0;cArgs<args.Length;cArgs++) {
             switch (args[cArgs]) {
@@ -24,6 +25,7 @@ public static class CLI {
                 case "debug":
                     Log.Create(Log.LogType.INFO, "You enable debug mode (dev mode)");
                     Engine.DebugMode = true;
+                    HaveCommand = true;
                     break;
                 case "--telemetry":
                 case "-telemetry":
@@ -31,6 +33,18 @@ public static class CLI {
                     Log.Create(Log.LogType.INFO, "You enable telemetry");
                     Log.Create(Log.LogType.WARNING, "This function may not work well. Don't rely solely on this data.");
                     Engine.Telemetry = true;
+                    HaveCommand = true;
+                    break;
+                case "new":
+                    if (args.Length >= cArgs + 1) {
+                        
+                        CreateProject(args[cArgs+1]);
+                        cArgs++;
+                        StopExecution("");
+                        continue;
+                    } else {
+                        Log.Create(Log.LogType.WARNING, "Need name");
+                    }
                     break;
                 case "help":
                 case "info":
@@ -41,8 +55,10 @@ public static class CLI {
                     if (input_help!.ToLower() == "y") {
                         StopExecution("");
                     } else if (input_help.ToLower() != "n") {StopExecution($"incorrect value entered {input_help}");}
+                    HaveCommand = true;
                     break;
                 default:
+                    if (HaveCommand) break;
                     Console.Write("Command not found, you wanna exit? [Y/n]: ");
                     string? input_def = System.Console.ReadLine();
                     if (string.IsNullOrWhiteSpace(input_def)) {StopExecution("incorrect value entered");}
@@ -54,6 +70,45 @@ public static class CLI {
             }
         }
     }
+
+    private static void CreateProject(string name) {
+        string ProjPath = Path.Combine(Environment.CurrentDirectory, $"{name}.unmproj");
+        string ContentUnmproj = $"""
+        project:
+          version: 1.0.0
+          rootNamespace: "{name}"
+        """;
+        File.WriteAllText(ProjPath, ContentUnmproj);
+
+        string MainPath = Path.Combine(Environment.CurrentDirectory, $"Main.cs");
+        string Namespace = $"namespace {name};\n";
+        string ContentMain = Namespace + """
+        using Unminal.Core.Scripting.Script;
+        using Unminal.Core.Scripting.Utils;
+
+        [SupportedOSPlatform("windows")]
+        [Script]
+        public class Game : Script {
+            public override void Load(Matrix4 initialProjection) {
+                base.Load(initialProjection);
+            }
+
+            public override void Update() {
+                base.Update();
+            }
+
+            public override void Draw() {
+                base.Draw();
+            }
+
+            public override void Unload() {
+                base.Unload();
+            }
+        }
+        """;
+        File.WriteAllText(MainPath, ContentMain);   
+    }
+
     // This metod was stop runing of engine
     private static void StopExecution(string Exception) {
         if (!string.IsNullOrWhiteSpace(Exception)) {
@@ -68,8 +123,9 @@ public static class CLI {
         Console.WriteLine("[#white]See more about Unminal: https://github.com/dovintc-off/Unminal-Engine");
         Console.WriteLine("[#white]Version: [#yellow]0.2.4-prerelease-2");
         Console.WriteLine("[#white]Usage commands:");
-        Console.WriteLine("   [#cyan]-telemetry (run engine with telemetry)");
-        Console.WriteLine("   [#cyan]-debug (run engine with developer mode)");
+        Console.WriteLine("   [#cyan]telemetry (run engine with telemetry)");
+        Console.WriteLine("   [#cyan]debug (run engine with developer mode)");
+        Console.WriteLine("   [#cyan]new <Name> (Create new project)");
         Console.WriteLine("   [#cyan]help/info (show this text again)\n\n");
     }
 }
