@@ -11,7 +11,7 @@ using Unminal.Render.Light;
 using Unminal.Render.Billboards;
 using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
-using Unminal.Core.CLI;
+using Unminal.Core.Launch;
 using Unminal.Core.ResourcesManager;
 
 [SupportedOSPlatform("windows")]
@@ -64,7 +64,7 @@ public class Main : GameWindow {
 
     protected override void OnLoad() {
         base.OnLoad(); 
-        CLI.Load(Environment.GetCommandLineArgs());
+        LaunchManager.Load(Environment.GetCommandLineArgs());
         this.IsVisible = true;
         ResourceManager.Load();
         gameConsole = new Console();

@@ -14,7 +14,7 @@ using Microsoft.VisualBasic.FileIO;
 [SupportedOSPlatform("windows")]
 public static class Engine {
     // Global states
-    public static string[] args = {};
+    // public static string[] args = {};
     public static string ScriptingSystem = "";
     public static bool Telemetry {get; set;} = false;
     public static bool DebugMode {get; set;} = false;
@@ -123,7 +123,6 @@ public static class Engine {
 
     public static void LoadEngineStates(string[] args) {
         Engine.Paths.BaseFolder = Environment.CurrentDirectory;
-        Engine.args = args;
         Engine.ConfigManager = new();
     }
 }

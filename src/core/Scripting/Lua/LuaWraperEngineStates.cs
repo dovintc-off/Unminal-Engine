@@ -5,7 +5,6 @@ namespace Unminal.Core.Scripting.Lua.WraperStates;
 
 [SupportedOSPlatform("windows")]
 public class WraperEngineStates {
-    public string[] args => Engine.args;
     public float dt => Engine.DeltaTime;
     public float tt => (float)Engine.TotalTime;
     public bool IsDebug => Engine.IsDebug;
