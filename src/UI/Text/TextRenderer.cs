@@ -20,11 +20,7 @@ public class Text : IDisposable {
     private readonly List<float> _vertexBuffer = new List<float>();
     private const int VERTEX_SIZE = 9;
 
-    public Text(string fontPath, int fontSize) 
-        : this(fontPath, fontSize, GetPath.GetCorrectPath(Engine.Paths.Shaders.textV, true), GetPath.GetCorrectPath(Engine.Paths.Shaders.textF, true)) 
-    {}
-
-    public Text(string fontPath, int fontSize, string shaderVertex, string shaderFragment) {
+    public Text(string fontPath, int fontSize) {
         FontSize = fontSize;
         _fontAtlas = new Atlas(fontPath, fontSize);
 
@@ -47,14 +43,14 @@ public class Text : IDisposable {
 
         GL.BindVertexArray(0);
 
-        _shaderProgram = LoadShaderProgram(shaderVertex, shaderFragment);
+        _shaderProgram = LoadShaderProgram();
         GL.UseProgram(_shaderProgram);
         _locProjection = GL.GetUniformLocation(_shaderProgram, "projection");
         _locTexture = GL.GetUniformLocation(_shaderProgram, "uTexture");
         GL.UseProgram(0);
     }
 
-    private int LoadShaderProgram(string vertPath, string fragPath) {
+    private int LoadShaderProgram() {
         
         string vertCode = "";
         string fragCode = "";

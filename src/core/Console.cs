@@ -31,10 +31,8 @@ public class Console {
         History = ReadHistory();
         IsOpen = isOpen;
         _textRenderer = new Text(
-            AppContext.BaseDirectory + "Assets/fonts/PFAgoraSlabPro-Bold.ttf",
-            256,
-            GetPath.GetCorrectPath(Engine.Paths.Shaders.textV, true),
-            GetPath.GetCorrectPath(Engine.Paths.Shaders.textF, true)
+            GetPath.GetCorrectPath(Engine.Paths.Fonts.Geist, true),
+            256
         );
     }
 

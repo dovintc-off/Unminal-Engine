@@ -83,8 +83,6 @@ public static class Engine {
                 ["mainF"] = "./Assets/shaders/main.frag",
                 ["skyboxV"] = "./Assets/shaders/skybox.vert",
                 ["skyboxF"] = "./Assets/shaders/skybox.frag",
-                ["textV"] = "./Assets/shaders/text.vert",
-                ["textF"] = "./Assets/shaders/text.frag",
                 ["baseV"] = "./Assets/shaders/base.vert",
                 ["baseF"] = "./Assets/shaders/base.frag",
                 ["billboardV"] = "./Assets/shaders/billboard.vert",
@@ -94,8 +92,6 @@ public static class Engine {
             public static string mainF => _["mainF"];
             public static string skyboxV => _["skyboxV"];
             public static string skyboxF => _["skyboxF"];
-            public static string textV => _["textV"];
-            public static string textF => _["textF"];
             public static string baseV => _["baseV"];
             public static string baseF => _["baseF"];
             public static string billboardV => _["billboardV"];
@@ -104,15 +100,11 @@ public static class Engine {
 
         public class Fonts {
             private static readonly Dictionary<string, string> _ = new(){
-                ["Metroplex_Shadow"] = "./Assets/fonts/Metroplex-Shadow.ttf",
-                ["PFAgoraSlabPro_Bold"] = "./Assets/fonts/PFAgoraSlabPro-Bold.ttf",
+                ["Geist"] = "./Assets/fonts/Geist-Bold.ttf",
                 ["VCR_OSD_MONO"] = "./Assets/fonts/VCR-OSD-MONO.ttf",
-                ["Arial"] = "./Assets/fonts/Arial/arialmt.ttf"
             };
-            public static string Metroplex_Shadow => _["Metroplex_Shadow"];
-            public static string PFAgoraSlabPro_Bold => _["PFAgoraSlabPro_Bold"];
+            public static string Geist => _["Geist"];
             public static string VCR_OSD_MONO => _["VCR_OSD_MONO"];
-            public static string Arial => _["Arial"];
         }
     }
     

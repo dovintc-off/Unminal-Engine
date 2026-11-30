@@ -9,7 +9,7 @@ using Unminal.Core.Launch;
 [SupportedOSPlatform("windows")]
 class Program {
     static void Main(string[] args) {
-        LaunchManager.Load(args);
+        LaunchManager.Load(Environment.GetCommandLineArgs());
         Engine.LoadEngineStates();
         ScriptingUtils.LoadScriptingSystem(args);
         Engine.Paths.BaseFolder = AppContext.BaseDirectory;

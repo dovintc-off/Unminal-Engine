@@ -1,9 +1,7 @@
 {
     "fonts": [
-        "ARIAL.arial_bolditalicmt.ttf",
-        "ARIAL.arialmt.ttf",
-        "Metroplex-Shadow.ttf",
-        "PFAgoraSlabPro-Bold.ttf",
+        "Geist-Bold.ttf",
+        "OFL.txt",
         "VCR-OSD-MONO.ttf"
     ],
     "shaders": [
