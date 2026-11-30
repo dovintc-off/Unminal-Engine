@@ -64,7 +64,6 @@ public class Main : GameWindow {
 
     protected override void OnLoad() {
         base.OnLoad(); 
-        LaunchManager.Load(Environment.GetCommandLineArgs());
         this.IsVisible = true;
         ResourceManager.Load();
         gameConsole = new Console();

@@ -11,7 +11,7 @@ public class DebugCommand : LaunchOptionBase {
 }
 
 public class InfoCommand : LaunchOptionBase {
-    public override string[] Names => ["info", "-info", "--info"];
+    public override string[] Names => ["info", "-info", "--info", "help", "-help", "--help"];
     public override string Desc => "Отображает дополнительную информацию";
     public override void Execute(string[]? args) {
         Console.WriteLine("\n[#white]This is [#cyan]Unminal Engine");
@@ -33,6 +33,13 @@ public class EnadleTelemetry : LaunchOptionBase {
         Info("Telemetry is enabled");
         Engine.Telemetry = true;
     }
+}
+
+public class Run : LaunchOptionBase {
+    public override string[] Names => ["run"];
+    public override string Desc => "Запускает движок";
+    public override bool RunEngine => true;
+    public override void Execute(string[]? args) {}
 }
 
 public class CreateProject : LaunchOptionBase {
@@ -76,6 +83,6 @@ public class CreateProject : LaunchOptionBase {
             }
         }
         """;
-        File.WriteAllText(MainPath, ContentMain);   
+        File.WriteAllText(MainPath, ContentMain);  
     }
 }

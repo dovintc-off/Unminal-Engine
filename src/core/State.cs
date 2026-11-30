@@ -121,7 +121,7 @@ public static class Engine {
         public const string RU = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя";
     }
 
-    public static void LoadEngineStates(string[] args) {
+    public static void LoadEngineStates() {
         Engine.Paths.BaseFolder = Environment.CurrentDirectory;
         Engine.ConfigManager = new();
     }

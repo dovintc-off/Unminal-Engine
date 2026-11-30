@@ -4,11 +4,13 @@
 namespace Unminal;
 
 using Unminal.Core.Scripting.Utils;
+using Unminal.Core.Launch;
 
 [SupportedOSPlatform("windows")]
 class Program {
     static void Main(string[] args) {
-        Engine.LoadEngineStates(args);
+        LaunchManager.Load(args);
+        Engine.LoadEngineStates();
         ScriptingUtils.LoadScriptingSystem(args);
         Engine.Paths.BaseFolder = AppContext.BaseDirectory;
     }
