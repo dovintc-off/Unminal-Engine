@@ -1,6 +1,7 @@
 [![License: GNU AGPL](https://img.shields.io/badge/License-GNU--AGPL-yellow.svg)](https://fsf.org/)
 [![.NET Version](https://img.shields.io/badge/.NET-10.0-blue)](https://dotnet.microsoft.com/)
 [![OpenTK](https://img.shields.io/badge/OpenTK-4.9.4-green)](https://opentk.net/)
+[![Rust](https://img.shields.io/badge/Rust-Language-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Windows](https://img.shields.io/badge/Windows-10%2B-0078D6)](https://www.microsoft.com/windows)
 
 # **Unminal Engine**

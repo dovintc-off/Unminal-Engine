@@ -11,8 +11,9 @@ using Unminal.Render.Light;
 using Unminal.Render.Billboards;
 using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
-using Unminal.Core.Launch;
 using Unminal.Core.ResourcesManager;
+using System.Runtime.InteropServices;
+using System.Text;
 
 [SupportedOSPlatform("windows")]
 public class Main : GameWindow {
@@ -64,6 +65,7 @@ public class Main : GameWindow {
 
     protected override void OnLoad() {
         base.OnLoad(); 
+        Audio.new_sound("ПРИВЕЕЕТ", 1);
         this.IsVisible = true;
         ResourceManager.Load();
         gameConsole = new Console();
@@ -88,10 +90,8 @@ public class Main : GameWindow {
         Context.SwapBuffers();
 
         _textRenderer = new Text(
-            GetPath.GetCorrectPath(Engine.Paths.Fonts.VCR_OSD_MONO, true),
-            256,
-            GetPath.GetCorrectPath(Engine.Paths.Shaders.textV, true),
-            GetPath.GetCorrectPath(Engine.Paths.Shaders.textF, true)
+            GetPath.GetCorrectPath(Engine.Paths.Fonts.Geist, true),
+            200
         );
 
         Billboard.Initialize(
@@ -446,5 +446,26 @@ public class Main : GameWindow {
             GL.DeleteQueries(GpuQueryCount, _gpuTimeQueries);
         if (_gpuPrimitiveQueriesSupported)
             GL.DeleteQueries(GpuQueryCount, _gpuPrimitiveQueries);
+    }
+}
+
+public static class Audio {
+    [DllImport(
+        "./unm-audio.dll",
+        EntryPoint = "new_sound",
+        CallingConvention = CallingConvention.Cdecl
+    )]
+    private static extern void _new_sound(
+        nint name,
+        byte format
+    );
+
+    public static void new_sound(string name, byte format) {
+        byte[] utf8WithNull = Encoding.UTF8.GetBytes(name + '\0');
+        unsafe {
+            fixed (byte* ptr = utf8WithNull) {
+                _new_sound((nint)ptr, format);       
+            }
+        }
     }
 }

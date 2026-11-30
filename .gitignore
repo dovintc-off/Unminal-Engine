@@ -28,6 +28,9 @@ mained.lua*
 *.userosscache
 *.sln.docstates
 
+# Rust
+*target/
+
 # NuGet packages
 packages/
 # NuGet Markup Files
