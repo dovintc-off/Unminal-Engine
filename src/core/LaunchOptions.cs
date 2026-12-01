@@ -101,7 +101,7 @@ public class Run : LaunchOptionBase {
 
         Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] BaseDirectory: {AppContext.BaseDirectory}");
         Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] TPA: {AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "NULL"}");
-        Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] Engine assembly: '{typeof(Script).Assembly.Location}'");
+        Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] Engine assembly: '{typeof(Script).Assembly.FullName}'");
         Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] Dynamic code supported: {System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported}");
 
         string source = File.ReadAllText(path);
@@ -119,12 +119,6 @@ public class Run : LaunchOptionBase {
             .Where(File.Exists)
             .Select(p => MetadataReference.CreateFromFile(p))
             .ToList();
-
-        references.Add(
-            MetadataReference.CreateFromFile(
-                typeof(Script).Assembly.Location
-            )
-        );
 
         var compilation = CSharpCompilation.Create(
             "UserGame",

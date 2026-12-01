@@ -17,7 +17,6 @@
     <FilesToDeploy Include="$(OutputPath)**\*" />
     <PackageReference Include="KeraLua" Version="1.4.9" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="5.6.0" />
     <PackageReference Include="NLua" Version="1.7.9" />
     <PackageReference Include="OpenTK" Version="4.9.4" />
     <PackageReference Include="OpenTK.Mathematics" Version="4.9.4" />
