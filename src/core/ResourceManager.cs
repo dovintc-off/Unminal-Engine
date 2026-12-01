@@ -20,8 +20,9 @@ public static class ResourceManager {
         ReadBuild();
         _isLoaded = true;
         if (_config == null || _config.fonts == null || _config.shaders == null || _config.textures == null) return;
+        if (!Engine.DebugMode) return;
         foreach (var name in _assembly.GetManifestResourceNames()) {
-            Log.Create(Log.LogType.DEBUG, $"Доступен Embedded Resource: [#darkgreen][[#green]{name}[#darkgreen]]");
+            Log.Create(Log.LogType.INFO, $"Доступен Embedded Resource: [#darkgreen][[#green]{name}[#darkgreen]]");
         }
     }
 
@@ -93,7 +94,8 @@ public static class ResourceManager {
         path = Regex.Replace(path, @"[\\/]+", ".");
         string fullName = $"{_projectName}.Assets.{path.TrimStart(".")}";
         IsInitedAssembly();
-        Log.Create(Log.LogType.DEBUG, $"The resource [#darkgreen][[#green]{fullName}[#darkgreen]][#white] was requested");
+        if (Engine.DebugMode)
+            Log.Create(Log.LogType.INFO, $"The resource [#darkgreen][[#green]{fullName}[#darkgreen]][#white] was requested");
         // Создает объект класса Stream в случае не нахождения файла вернет null
         // Обязательно используете using чтобы Stream закрылся сам
         return _assembly!.GetManifestResourceStream(fullName);
@@ -115,7 +117,8 @@ public static class ResourceManager {
             // создает путь к ассету из данных
             string fullName = $"{_projectName}.Assets.{category}.{_path}";
             IsInitedAssembly();
-            Log.Create(Log.LogType.DEBUG, $"The resource [#darkgreen][[#green]{fullName}[#darkgreen]][#white] was requested");
+            if (Engine.DebugMode)
+                Log.Create(Log.LogType.INFO, $"The resource [#darkgreen][[#green]{fullName}[#darkgreen]][#white] was requested");
             // Создает объект класса Stream в случае не нахождения файла вернет null
             // Обязательно используете using чтобы Stream закрылся сам
             return _assembly!.GetManifestResourceStream(fullName);

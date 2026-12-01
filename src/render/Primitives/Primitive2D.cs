@@ -17,9 +17,6 @@ public abstract class Primitive2D : IDisposable {
     public Vector2 Scale {get; set;} = Vector2.One;
     public float Rotation {get; set;} = 0.0f;
     public Vector2 Pivot {get; set;} = Vector2.Zero;
-    
-    private readonly string pathVertex = GetPath.GetCorrectPath(Engine.Paths.Shaders.baseV, true);
-    private readonly string pathFragment = GetPath.GetCorrectPath(Engine.Paths.Shaders.baseF, true);
 
     public Primitive2D() {
         InitializeGeometry();

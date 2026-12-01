@@ -3,28 +3,37 @@
 // See LICENSE file for details.
 namespace Unminal.Render.ShaderProgram;
 
+using System.Text;
+
 [SupportedOSPlatform("windows")]
 public class Shader: IDisposable {
     int _handle;
     int vertexShader;
     int fragmentShader;
-    string readedVertexShader;
-    string readedFragmentShader;
     Dictionary<string, int> _uniformLocations;
 
     public int Handle => _handle;
 
-    public Shader(string vertPath, string fragPath) {
-        if (!File.Exists(vertPath) || !File.Exists(fragPath)){
+    public Shader(Stream vertFile, Stream fragFile) {
+        if (vertFile == null || fragFile == null){
             Log.Create(Log.LogType.ERROR, "Vertex or fragment shader file not found", CrashGame: true, ""); 
             throw new FileNotFoundException();
         }
-        readedVertexShader = File.ReadAllText(vertPath);
+
+        string vertShaderCode;
+        using (var reader = new StreamReader(vertFile, Encoding.UTF8)) {
+            vertShaderCode = reader.ReadToEnd();
+        }
         vertexShader = GL.CreateShader(ShaderType.VertexShader);
-        GL.ShaderSource(vertexShader, readedVertexShader);
-        readedFragmentShader = File.ReadAllText(fragPath);
+        GL.ShaderSource(vertexShader, vertShaderCode);
+
+        string fragShaderCode;
+        using (var reader = new StreamReader(fragFile, Encoding.UTF8)) {
+            fragShaderCode = reader.ReadToEnd();
+        }       
         fragmentShader = GL.CreateShader(ShaderType.FragmentShader);
-        GL.ShaderSource(fragmentShader, readedFragmentShader);
+        GL.ShaderSource(fragmentShader, fragShaderCode);
+
         GL.CompileShader(vertexShader);
         GL.CompileShader(fragmentShader);
         CheckShaderCompilation(vertexShader);

@@ -10,11 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="Assets\**\*.*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <Link>Assets\%(RecursiveDir)%(Filename)%(Extension)</Link>
-    </None>
-    <FilesToDeploy Include="$(OutputPath)**\*" />
     <PackageReference Include="KeraLua" Version="1.4.9" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageReference Include="NLua" Version="1.7.9" />
@@ -23,14 +18,13 @@
     <PackageReference Include="StbImageSharp" Version="2.30.15" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.10" />
     <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
-    <PackageReference Include="SixLabors.Fonts" Version="2.1.3" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" /> 
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\fonts\*.*" />
-    <EmbeddedResource Include="Assets\SkyBox\*.*" />
     <EmbeddedResource Include="Assets\textures\*.*" />
     <EmbeddedResource Include="Assets\shaders\*.*" />
+    <EmbeddedResource Include="Assets\data\*.*" />
     <EmbeddedResource Include="Assets\build.json" />
   </ItemGroup>
 </Project>

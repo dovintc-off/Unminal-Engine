@@ -14,7 +14,6 @@ public static class Log {
     private static List<string> Logs = new List<string>();
 
     public static void Create(LogType Level, string LogText, bool CrashGame = false, string CrashError = "", [CallerFilePath] string file = "", [CallerLineNumber] int line = 0){
-        if (!Engine.DebugMode && Level == LogType.DEBUG) return;
         (string prefix, string textcolor, string resetcolor, bool repeated) = BaseLog(Level, LogText, file, line);
         if (repeated) return;
         LogToSystemConsole(LogText, prefix, textcolor, resetcolor, CrashGame, CrashError: CrashError, file: file, line: line);

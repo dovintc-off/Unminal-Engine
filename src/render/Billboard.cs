@@ -31,10 +31,15 @@ public class Billboard {
         Color(new Vector4(1.0f, 1.0f, 1.0f, 1.0f));
     }
 
-    public static void Initialize(string vertPath, string fragPath) {
+    public static void Initialize(Stream vertFile, Stream fragFile) {
         if (_isInitialized) return;
 
-        _sharedShader = new Shader(vertPath, fragPath);
+        if (vertFile == null || fragFile == null) {
+            Log.Create(Log.LogType.ERROR, "billboard shaders is null (stream)");
+            return;    
+        }
+
+        _sharedShader = new Shader(vertFile, fragFile);
 
         float[] vertices = {
             -0.5f, -0.5f,  0.0f,    0.0f, 0.0f,

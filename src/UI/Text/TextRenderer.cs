@@ -20,7 +20,7 @@ public class Text : IDisposable {
     private readonly List<float> _vertexBuffer = new List<float>();
     private const int VERTEX_SIZE = 9;
 
-    public Text(string fontPath, int fontSize) {
+    public Text(Stream fontPath, int fontSize) {
         FontSize = fontSize;
         _fontAtlas = new Atlas(fontPath, fontSize);
 

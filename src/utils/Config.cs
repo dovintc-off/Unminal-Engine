@@ -5,14 +5,13 @@ namespace Unminal.Utils.ConfigManager;
 
 using System.Text.Json;
 using System.ComponentModel;
+using Unminal.Core.ResourcesManager;
 
 [SupportedOSPlatform("windows")]
 public class Config {
-    string fileConfig = GetPath.GetPath.GetCorrectPath(Engine.Paths.Config.MainConfig, true);
 
-    public Config(string FileConfig = "") {
-        if (!(FileConfig == "")) this.fileConfig = FileConfig;
-        JsonRoot conf = ReadConfig(this.fileConfig);
+    public Config() {
+        JsonRoot conf = ReadConfig();
     }
 
     public static T ConvertTo<T>(object input) {
@@ -51,7 +50,7 @@ public class Config {
         string? newLanguage = null
     )
     {
-        JsonRoot config = ReadConfig(this.fileConfig);
+        JsonRoot config = ReadConfig();
         if (config.Changeable == null) config.Changeable = new ChangeableData();
         if (config.Changeable.EngineSettings.WindowSettings == null) config.Changeable.EngineSettings.WindowSettings = new WindowSettings();
 
@@ -82,8 +81,8 @@ public class Config {
     }
 
     public T GetConfig<T>(string key) {
-        JsonRoot config = ReadConfig(this.fileConfig);
-        if (config.Changeable == null) {throw new JsonException($"[#red]in Config.cs null object {fileConfig}");}
+        JsonRoot config = ReadConfig();
+        if (config.Changeable == null) {throw new JsonException($"[#red]in Config.cs null object");}
         if (config.Changeable.EngineSettings.WindowSettings == null){throw new JsonException("[#red]in Config.cs null object");}
 
         object val = key switch {
@@ -130,22 +129,20 @@ public class Config {
         }
     }
         
-    private JsonRoot ReadConfig(string PathToFile)
-    {   
-        if (!File.Exists(PathToFile)) {
-            return new JsonRoot();
+    private JsonRoot ReadConfig() {   
+        using Stream? stream = ResourceManager.Get("data.config.json");
+        if (stream == null) {
+            throw new Exception("[#red]Config is not found");
         }
-
-        using FileStream stream = File.OpenRead(PathToFile);
         JsonRoot data = JsonSerializer.Deserialize<JsonRoot>(stream)!;
         return data;
     }
 
-    private void SaveToFile(JsonRoot config)
-    {
+    private void SaveToFile(JsonRoot config) {
+        Log.Create(Log.LogType.WARNING, "This function is not work, so sorry(");
         var options = new JsonSerializerOptions { WriteIndented = true};
         string jsonString = JsonSerializer.Serialize(config, options);
-        File.WriteAllText(this.fileConfig, jsonString);
+        // File.WriteAllText(this.fileConfig, jsonString);
     }
 }
 

@@ -6,6 +6,7 @@ namespace Unminal.Render.Objects;
 using Unminal.Core.ObjLoader;
 using Unminal.Render.MeshProgram;
 using Unminal.Render.ShaderProgram;
+using Unminal.Core.ResourcesManager;
 
 [SupportedOSPlatform("windows")]
 public class GameObject : IDisposable {
@@ -30,13 +31,11 @@ public class GameObject : IDisposable {
         return new Mesh(modelData.Vertices, modelData.Indices);
     }
 
-    private static Shader GetOrCreateDefaultShader()
-    {
-        if (_defaultShader == null)
-        {
+    private static Shader GetOrCreateDefaultShader() {
+        if (_defaultShader == null) {
             _defaultShader = new Shader(
-                GetPath.GetCorrectPath(Engine.Paths.Shaders.mainV, true),
-                GetPath.GetCorrectPath(Engine.Paths.Shaders.mainF, true)
+                ResourceManager.GetShader("main.vert")!,
+                ResourceManager.GetShader("main.frag")!
             );
         }
         return _defaultShader;

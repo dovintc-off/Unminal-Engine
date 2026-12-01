@@ -66,7 +66,6 @@ public class Main : GameWindow {
         base.OnLoad(); 
         Audio.new_sound("ПРИВЕЕЕТ", 1);
         this.IsVisible = true;
-        ResourceManager.Load();
         gameConsole = new Console();
         Engine.CurrentWindow = this;
 
@@ -89,13 +88,13 @@ public class Main : GameWindow {
         Context.SwapBuffers();
 
         _textRenderer = new Text(
-            GetPath.GetCorrectPath(Engine.Paths.Fonts.Geist, true),
+            ResourceManager.GetFont("Geist-Bold.ttf")!,
             200
         );
 
         Billboard.Initialize(
-            GetPath.GetCorrectPath(Engine.Paths.Shaders.billboardV, true), 
-            GetPath.GetCorrectPath(Engine.Paths.Shaders.billboardF, true)
+            ResourceManager.GetShader("billboard.vert")!,
+            ResourceManager.GetShader("billboard.frag")!
         );
         
         _model = Matrix4.Identity;

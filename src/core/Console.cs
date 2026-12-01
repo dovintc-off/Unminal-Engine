@@ -7,6 +7,7 @@ using Unminal.Core.Command;
 using Unminal.Render.Primitive._2D;
 using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
+using Unminal.Core.ResourcesManager;
 
 [SupportedOSPlatform("windows")]
 public class Console {
@@ -16,7 +17,6 @@ public class Console {
     private Text? _textRenderer;
     public string InputedCommand {get; private set;} = "";
     private bool _wasToggleKeyPressed = false;
-    private readonly string _pathToFileHistory = GetPath.GetCorrectPath(Engine.Paths.Config.ConsoleHistory, true);
     private KeyboardState? _prevInput;
 
     Square _background = new Square(
@@ -28,10 +28,9 @@ public class Console {
 
     public Console(bool isOpen = false) {
         Instance = this;
-        History = ReadHistory();
         IsOpen = isOpen;
         _textRenderer = new Text(
-            GetPath.GetCorrectPath(Engine.Paths.Fonts.Geist, true),
+            ResourceManager.GetFont("Geist-Bold.ttf")!,
             256
         );
     }
@@ -62,37 +61,13 @@ public class Console {
         if (input.IsKeyReleased(Keys.Enter)) {
             if (string.IsNullOrWhiteSpace(InputedCommand)) return;
             CommandManager.Execute(InputedCommand);
-            WriteHistory(InputedCommand);
             InputedCommand = "";
             return;
         }
     }
 
     public void AppendToCommand(string text) {InputedCommand += text;}
-
-    private List<string> ReadHistory()
-    {   
-
-        if (!File.Exists(_pathToFileHistory))
-        {
-            Log.Create(Log.LogType.WARNING, "Cant read history file");
-            return new List<string>();
-        } try {       
-            return new List<string>(File.ReadAllLines(_pathToFileHistory));
-        } catch (Exception e) {
-            Log.Create(Log.LogType.WARNING, $"Cant read history file {e}");
-            return new List<string>();
-        }
-    }
      
-    private void WriteHistory(string command) {
-        try {
-            File.AppendAllText(_pathToFileHistory, command + Environment.NewLine);
-        } catch (Exception e) {
-            Log.Create(Log.LogType.ERROR, $"Error write command history: {e}");
-            
-        }
-    }   
 
     public static void WriteLine(object text){
         string safeText = text?.ToString() ?? string.Empty;

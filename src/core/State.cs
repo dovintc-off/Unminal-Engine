@@ -21,7 +21,7 @@ public static class Engine {
     // Window state
     public static LightManager? LightManager {get; set;}
     public static ILightingPipeline? LightingPipeline {get; set;}
-    public static Config ConfigManager {get; set;} = new Config();
+    public static Config ConfigManager { get; private set; } = null!;
     public static Vector2i WindowSize {get; set;}
     public static float DeltaTime {get; set;}
     public static double TotalTime {get; set;}
@@ -98,11 +98,9 @@ public static class Engine {
 
         public class Fonts {
             private static readonly Dictionary<string, string> _ = new(){
-                ["Geist"] = "./Assets/fonts/Geist-Bold.ttf",
-                ["VCR_OSD_MONO"] = "./Assets/fonts/VCR-OSD-MONO.ttf",
+                ["Geist"] = "./Assets/fonts/Geist-Bold.ttf"
             };
             public static string Geist => _["Geist"];
-            public static string VCR_OSD_MONO => _["VCR_OSD_MONO"];
         }
     }
     
@@ -114,6 +112,7 @@ public static class Engine {
     public static void LoadEngineStates() {
         Engine.Paths.BaseFolder = Environment.CurrentDirectory;
         Engine.ConfigManager = new();
+        ConfigManager = new Config();
     }
 }
 

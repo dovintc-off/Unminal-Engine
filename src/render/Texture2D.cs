@@ -1,11 +1,11 @@
 // Unminal Engine - Copyright (C) 2026 Dov1ntc
 // Licensed under GNU AGPLv3 with No-Misattribution Addendum
 // See LICENSE file for details.
-using StbImageSharp;
-
 namespace Unminal.Render.Texture;
 
+using StbImageSharp;
 using Unminal.Core.ResourcesManager;
+using System.Text;
 
 [SupportedOSPlatform("windows")]
 public class Texture2D : IDisposable {
@@ -29,18 +29,25 @@ public class Texture2D : IDisposable {
     private static void InitializeUiRenderer() {
         if (_isUiInitialized) return;
 
-        string vertPath = GetPath.GetCorrectPath("./Assets/shaders/ui2d.vert", true);
-        string fragPath = GetPath.GetCorrectPath("./Assets/shaders/ui2d.frag", true);
+        Stream vertFile = ResourceManager.GetShader("ui2d.vert")!;
+        Stream fragFile = ResourceManager.GetShader("ui2d.frag")!;
 
-        if (!File.Exists(vertPath) || !File.Exists(fragPath)) {
-            throw new FileNotFoundException("[Unminal UI] Файлы шейдеров ui2d.vert или ui2d.frag не найдены!");
+        if (vertFile == null || fragFile == null) {
+            throw new FileNotFoundException("Файлы шейдеров ui2d.vert или ui2d.frag не найдены внутри сборки");
         }
 
-        string VertShaderCode = File.ReadAllText(vertPath).Replace("\uFEFF", "") + "\n";
-        string FragShaderCode = File.ReadAllText(fragPath).Replace("\uFEFF", "") + "\n";
+        string vertShaderCode;
+        using (var reader = new StreamReader(vertFile, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 1024, leaveOpen: true)) {
+            vertShaderCode = reader.ReadToEnd().Replace("\uFEFF", "") + "\n";;
+        }
+
+        string fragShaderCode;
+        using (var reader = new StreamReader(fragFile, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 1024, leaveOpen: true)) {
+            fragShaderCode = reader.ReadToEnd().Replace("\uFEFF", "") + "\n";;
+        }
 
         int vertexShader = GL.CreateShader(ShaderType.VertexShader);
-        GL.ShaderSource(vertexShader, VertShaderCode);
+        GL.ShaderSource(vertexShader, vertShaderCode);
         GL.CompileShader(vertexShader);
         GL.GetShader(vertexShader, ShaderParameter.CompileStatus, out int vertStatus);
         if (vertStatus == 0) {
@@ -49,7 +56,7 @@ public class Texture2D : IDisposable {
 
         // 2. Фрагментный шейдер
         int fragmentShader = GL.CreateShader(ShaderType.FragmentShader);
-        GL.ShaderSource(fragmentShader, FragShaderCode);
+        GL.ShaderSource(fragmentShader, fragShaderCode);
         GL.CompileShader(fragmentShader);
         GL.GetShader(fragmentShader, ShaderParameter.CompileStatus, out int fragStatus);
         if (fragStatus == 0) {

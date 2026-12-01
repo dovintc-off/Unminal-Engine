@@ -3,14 +3,15 @@
 // See LICENSE file for details.
 namespace Unminal;
 
-using Unminal.Core.Scripting.Utils;
+using Unminal.Core.ResourcesManager;
 using Unminal.Core.Launch;
 
 [SupportedOSPlatform("windows")]
 class Program {
     static void Main(string[] args) {
-        LaunchManager.Load(Environment.GetCommandLineArgs());
-        Engine.LoadEngineStates();
         Engine.Paths.BaseFolder = AppContext.BaseDirectory;
+        ResourceManager.Load();
+        Engine.LoadEngineStates();
+        LaunchManager.Load(Environment.GetCommandLineArgs());
     }
 }

@@ -7,7 +7,7 @@
     "shaders": [
         "base.frag",
         "base.vert",
-        "billdoard.frag",
+        "billboard.frag",
         "billboard.vert",
         "main.frag",
         "main.vert",
@@ -28,5 +28,8 @@
         "SB_left.png",
         "SB_right.png",
         "SB_top.png"
+    ],
+    "data": [
+        "config.json"
     ]
 }
