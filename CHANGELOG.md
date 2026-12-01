@@ -12,6 +12,10 @@
 - **Command Registration:** Added `AddCommand` method to *register custom Command objects* under a specific command name (30.07)
 - **New Command System:** use `[IsCommand(...)]` attribute only for methods. (23.11)
 - **New `Unminal Lua API v1.1 (2)`:** we can creating commands. (23.11)
+- **Launch System:** manages the engine's startup process (01.12)
+- **Roslyn Script Execution:** allows running C# scripts without recompiling the engine (01.12)
+- **Embedded Resources:** engine resources (fonts, shaders, and textures) are now embedded directly into the engine executable (01.12)
+- **Sound Control:** still under development. I'm mentioning it because it's written in Rust (it doesn't actually play sound yet lol) (01.12)
 
 ### **Changed**
 - **Shader Organization:** All shaders are now *located in a single folder* (`Assets/shaders/`) (26.07)

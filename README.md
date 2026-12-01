@@ -14,9 +14,9 @@ The engine **doesn't dictate rules**; it hands you the tools to **bring your vis
 A simple, open-source 3D game engine built from scratch in C# using OpenTK.
 
 # Tech Stack
-**Language:** C# (.NET 10.0)
+**Language:** C# (.NET 10.0) & Rust
 **Graphics API:** OpenGL 3.3 (via OpenTK 4.9.4)
-**IDE:** Visual Studio Code / Visual Studio 2022
+**IDE:** Visual Studio Code
 
 # Prerequisites
 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later.

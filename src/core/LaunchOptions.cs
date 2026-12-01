@@ -24,9 +24,10 @@ public class InfoCommand : LaunchOptionBase {
     public override string[] Names => ["info", "-info", "--info", "help", "-help", "--help"];
     public override string Desc => "Отображает дополнительную информацию";
     public override void Execute(string[]? args) {
-        Console.WriteLine("\n[#white]This is [#cyan]Unminal Engine");
-        Console.WriteLine("[#white]Author: [#pink]Dov1ntc [#white]& Xwared Studio");
+        Console.WriteLine("[#white]This is [#cyan]Unminal Engine");
+        Console.WriteLine("[#white]Author: [#136023]Dov1ntc");
         Console.WriteLine("[#white]See more about Unminal: https://github.com/dovintc-off/Unminal-Engine");
+        Console.WriteLine("[#white]See wiki about Unminal: https://github.com/dovintc-off/Unminal-wiki");
         Console.WriteLine("[#white]Version: [#yellow]0.2.4-prerelease-2");
         Console.WriteLine("[#white]Usage commands:");
         foreach (LaunchOptionBase command in LaunchManager.Commands) {
@@ -158,7 +159,7 @@ public class ProjectInfo
 
 public class CreateProject : LaunchOptionBase {
     public override string[] Names => ["new"];
-    public override string Desc => "<name>. Создает новый проект";
+    public override string Desc => "<name> Создает новый проект";
     public override int ArgsNeed => 1;
 
     public override void Execute(string[]? args) {
@@ -272,5 +273,6 @@ public class CreateProject : LaunchOptionBase {
         """;
         string CubeDataPath = Path.Combine(Environment.CurrentDirectory, "cube.obj");
         File.WriteAllText(CubeDataPath, cubeData);  
+        Console.WriteLine($"[#white]Project [#cyan][{name}][#white] is created!");
     }
 }
