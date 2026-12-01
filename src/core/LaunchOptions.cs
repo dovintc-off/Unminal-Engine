@@ -277,7 +277,7 @@ public class CreateProject : LaunchOptionBase {
         f 2//5 1//5 3//5 4//5
         f 6//6 5//6 1//6 2//6
         """;
-        string CubeDataPath = Path.Combine(Environment.CurrentDirectory, "cude.obj");
+        string CubeDataPath = Path.Combine(Environment.CurrentDirectory, "cube.obj");
         File.WriteAllText(CubeDataPath, cubeData);  
     }
 }
