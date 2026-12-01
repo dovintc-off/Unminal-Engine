@@ -9,12 +9,10 @@ using Unminal.Core.PlayerCamera;
 using Unminal.Render.Light;
 using Unminal.Utils.ConfigManager;
 using Unminal.Core.Input.Mouse.VisualState;
-using Microsoft.VisualBasic.FileIO;
 
 [SupportedOSPlatform("windows")]
 public static class Engine {
     // Global states
-    // public static string[] args = {};
     public static string ScriptingSystem = "";
     public static bool Telemetry {get; set;} = false;
     public static bool DebugMode {get; set;} = false;

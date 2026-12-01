@@ -7,7 +7,7 @@ namespace Unminal.Core.Scripting.Lua.WraperStates;
 public class WraperEngineStates {
     public float dt => Engine.DeltaTime;
     public float tt => (float)Engine.TotalTime;
-    public bool IsDebug => Engine.IsDebug;
+    public bool IsDebug => Engine.DebugMode;
     public bool InConsole => Engine.GlobalWindowState.InConsole;
     public bool IsFullScreen => Engine.GlobalWindowState.IsFullScreen;
     public bool InDebugMenu => Engine.GlobalWindowState.InDebugMenu;

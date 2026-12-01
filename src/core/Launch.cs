@@ -105,3 +105,12 @@ public static class LaunchManager {
         _toRun.Clear();
     }
 }
+
+public class LaunchData {
+    public string? projectFile {get; set {
+        if (string.IsNullOrWhiteSpace(value) || !File.Exists(Path.Combine(Environment.CurrentDirectory, value))) {
+            return;
+        }
+        field = Path.Combine(Environment.CurrentDirectory, value);
+    }}
+}

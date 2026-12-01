@@ -11,7 +11,6 @@ class Program {
     static void Main(string[] args) {
         LaunchManager.Load(Environment.GetCommandLineArgs());
         Engine.LoadEngineStates();
-        ScriptingUtils.LoadScriptingSystem(args);
         Engine.Paths.BaseFolder = AppContext.BaseDirectory;
     }
 }

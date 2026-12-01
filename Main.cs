@@ -60,7 +60,6 @@ public class Main : GameWindow {
     {
         _userGame = userGame;
         this.TextInput += HandleConsoleTextInput;
-        Engine.IsDebug = Engine.ConfigManager.GetConfig<bool>("Debug");
     }
 
     protected override void OnLoad() {
@@ -347,7 +346,6 @@ public class Main : GameWindow {
         int currentY = this.Location.Y;
         Engine.ConfigManager?.SetConfig(newLocationX: $"{currentX}");
         Engine.ConfigManager?.SetConfig(newLocationY: $"{currentY}");
-        Engine.ConfigManager?.SetConfig(newDebug: $"{Engine.IsDebug}");
         Engine.ConfigManager?.SetConfig(newWidth: $"{Engine.WindowSize.X}");
         Engine.ConfigManager?.SetConfig(newHeight: $"{Engine.WindowSize.Y}");
         if (Engine.Telemetry) {
