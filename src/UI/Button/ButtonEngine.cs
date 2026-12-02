@@ -5,6 +5,7 @@ namespace Unminal.UI.ButtonEngine;
 
 using Unminal.Render.Primitive._2D;
 using Unminal.UI.EventBus;
+using Unminal.Core.Input;
 
 [SupportedOSPlatform("windows")]
 public class EngineButton : IDisposable {
@@ -25,12 +26,13 @@ public class EngineButton : IDisposable {
     {}
 
     public void Update() {
-        MouseState? mouseState = Engine.CurrentMouse;
         float dt = Engine.DeltaTime;
         if (Engine.CurrentCursorState == CursorState.Grabbed) return;
-        if (Bounds == null || mouseState == null) return;
-        bool isHovered = Bounds.Contains(mouseState.Position);
-        (bool isPressed, MouseButton button) = IsPressed(mouseState);
+        if (Bounds == null) return;
+        bool isHovered = Bounds.Contains(Input.GetMousePosition());
+        #pragma warning disable CS0618
+        (bool isPressed, MouseButton button) = IsPressed(Input.GetRawMouseState());
+        #pragma warning restore CS0618
         if (isPressed && ForbiddenButtons.Count != 0 && ForbiddenButtons.Contains(button)) isPressed = false;
         if (isHovered) {
             if (isPressed && !_wasPressedLastFrame) {

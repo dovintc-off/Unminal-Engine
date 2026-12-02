@@ -9,6 +9,7 @@ using Unminal.Render.Objects;
 using Unminal.UI.ButtonObject;
 using Unminal.UI.Factory;
 using Unminal.Core.Scripting.Lua.WraperStates;
+using Unminal.Core.Input;
 using NLua;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
@@ -85,23 +86,13 @@ public static class LuaAPI {
         lua["input.MouseWheelDelta"] = new Func<float>(() => 
             Engine.CurrentWindow?.GetMouseWhellDelta() ?? 0);
 
-        lua["input.IsKeyDown"] = new Func<int, bool>(keyId => 
-            Engine.CurrentKeyboard != null && Engine.CurrentKeyboard.IsKeyDown((Keys)keyId));
-            
-        lua["input.IsKeyPressed"] = new Func<int, bool>(keyId => 
-            Engine.CurrentKeyboard != null && Engine.CurrentKeyboard.IsKeyPressed((Keys)keyId));
-            
-        lua["input.IsKeyReleased"] = new Func<int, bool>(keyId => 
-            Engine.CurrentKeyboard != null && Engine.CurrentKeyboard.IsKeyReleased((Keys)keyId));
+        lua["input.IsKeyDown"] = new Func<int, bool>(keyId => Input.GetKeyDown((Keys)keyId));
+        lua["input.IsKeyPressed"] = new Func<int, bool>(keyId => Input.GetKey((Keys)keyId));
+        lua["input.IsKeyReleased"] = new Func<int, bool>(keyId => Input.GetKeyUp((Keys)keyId));
 
-        lua["input.IsMouseButtonDown"] = new Func<int, bool>(buttonID => 
-            Engine.CurrentMouse != null && Engine.CurrentMouse.IsButtonDown((MouseButton)buttonID));
-
-        lua["input.IsMouseButtonPressed"] = new Func<int, bool>(buttonID => 
-            Engine.CurrentMouse != null && Engine.CurrentMouse.IsButtonPressed((MouseButton)buttonID));
-
-        lua["input.IsMouseButtonReleased"] = new Func<int, bool>(buttonID => 
-            Engine.CurrentMouse != null && Engine.CurrentMouse.IsButtonReleased((MouseButton)buttonID));
+        lua["input.IsMouseButtonDown"] = new Func<int, bool>(buttonID => Input.GetMouseButtonDown((MouseButton)buttonID));
+        lua["input.IsMouseButtonPressed"] = new Func<int, bool>(buttonID => Input.GetMouseButton((MouseButton)buttonID));
+        lua["input.IsMouseButtonReleased"] = new Func<int, bool>(buttonID => Input.GetMouseButtonUp((MouseButton)buttonID));
 
         lua["unminal.state"] = new WraperEngineStates();
 
@@ -111,55 +102,55 @@ public static class LuaAPI {
 
         lua["mouse.visual.SetArrow"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetArrow();
+            Core.Input.Mouse.Cursor.CursorSetArrow();
         });
 
         lua["mouse.visual.SetInput"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetInput();
+            Core.Input.Mouse.Cursor.CursorSetInput();
         });
 
         lua["mouse.visual.SetHand"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetHand();
+            Core.Input.Mouse.Cursor.CursorSetHand();
         });
 
         lua["mouse.visual.SetCrosshair"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetCrosshair();
+            Core.Input.Mouse.Cursor.CursorSetCrosshair();
         });
 
         lua["mouse.visual.SetWait"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetWait();
+            Core.Input.Mouse.Cursor.CursorSetWait();
         });
 
         lua["mouse.visual.SetForbidden"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetForbidden();
+            Core.Input.Mouse.Cursor.CursorSetForbidden();
         });
 
         lua["mouse.visual.SetHelp"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetHelp();
+            Core.Input.Mouse.Cursor.CursorSetHelp();
         });
 
         lua["mouse.visual.SetUpArrow"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetUpArrow();
+            Core.Input.Mouse.Cursor.CursorSetUpArrow();
         });
 
         lua["mouse.visual.SetIcon"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetIcon();
+            Core.Input.Mouse.Cursor.CursorSetIcon();
         });
 
         lua["mouse.visual.SetAppStarting"] = new Action(() => {
             if (!CanChangeCursor()) return;
-            Input.Mouse.Cursor.CursorSetAppStarting();
+            Core.Input.Mouse.Cursor.CursorSetAppStarting();
         });
 
-        lua["mouse.visual.CursorSetResize"] = new Action<string>(dir => {Input.Mouse.Cursor.CursorSetResize(dir);});
+        lua["mouse.visual.CursorSetResize"] = new Action<string>(dir => {Core.Input.Mouse.Cursor.CursorSetResize(dir);});
 
         lua["mouse.SetNormal"] = new Action(() => Engine.CurrentCursorState = CursorState.Normal);
         lua["mouse.SetGrabbed"] = new Action(() => Engine.CurrentCursorState = CursorState.Grabbed);

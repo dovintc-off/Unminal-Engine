@@ -62,27 +62,6 @@ public class Camera {
         _right = Vector3.Normalize(Vector3.Cross(_front, _worldUp));
         _up = Vector3.Normalize(Vector3.Cross(_right, _front));
     }
-    
-    /// <summary>
-    /// Handles keyboard input, makes it possible to control the camera.
-    /// </summary>
-    /// <param name="input">The current state of the keyboard.</param>
-    /// <param name="deltaTime">The time elapsed since the previous frame (for smooth animation).</param>
-    public void ProcessInput(KeyboardState? input, float deltaTime) {
-        if (input == null) {
-            Console.WriteLine("[#red] Input is null");
-            return;
-        }
-        float velocity = MoveSpeed * deltaTime;
-
-        if (input.IsKeyDown(Keys.W)) Position += _front * velocity;
-        if (input.IsKeyDown(Keys.S)) Position -= _front * velocity;
-        if (input.IsKeyDown(Keys.A)) Position -= _right * velocity;
-        if (input.IsKeyDown(Keys.D)) Position += _right * velocity;
-
-        if (input.IsKeyDown(Keys.Space)) Position += Vector3.UnitY * velocity;
-        if (input.IsKeyDown(Keys.LeftShift)) Position -= Vector3.UnitY * velocity;
-    }
 
     /// <summary>
     /// Processes mouse movement to rotate the camera around the Yaw and Pitch axes.

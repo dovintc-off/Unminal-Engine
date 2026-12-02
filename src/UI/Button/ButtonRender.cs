@@ -4,6 +4,7 @@
 namespace Unminal.UI.ButtonRender;
 
 using Unminal.UI.ButtonEngine;
+using Unminal.Core.Input;
 
 [SupportedOSPlatform("windows")]
 public class RenderButton {
@@ -33,8 +34,7 @@ public class RenderButton {
     public void Draw(EngineButton button) {
         if (button.Bounds == null) return;
 
-        MouseState? mouseState = Engine.CurrentMouse;
-        bool isHovered = mouseState != null && button.Bounds.Contains(mouseState.Position);
+        bool isHovered = button.Bounds.Contains(Input.GetMousePosition());
         button.Bounds.Color = isHovered ? _hoveredColor : _normalColor;
         button.Bounds.Draw();
     }

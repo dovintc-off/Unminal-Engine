@@ -13,6 +13,7 @@ using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
 using Unminal.Core.ResourcesManager;
 using Unminal.Core.Input;
+using YamlDotNet.Core.Tokens;
 
 [SupportedOSPlatform("windows")]
 public class Main : GameWindow {
@@ -120,11 +121,11 @@ public class Main : GameWindow {
 
         _userGame.Load(_projection);
 
-        _activeCameraRef = _userGame.ActiveCamera;
+        _activeCameraRef = _userGame.camera;
 
         if (_activeCameraRef == null) {
             _activeCameraRef = new Camera(new Vector3(0, 5, 10), -90.0f, 0.0f);
-            _userGame.ActiveCamera = _activeCameraRef;
+            _userGame.camera = _activeCameraRef;
         }
 
         _view = _activeCameraRef.GetViewMatrix();
@@ -152,12 +153,9 @@ public class Main : GameWindow {
 
     protected override void OnUpdateFrame(FrameEventArgs e) {
         base.OnUpdateFrame(e);
-        KeyboardState input = KeyboardState;
-        MouseState mouse = MouseState;
+        Input.Update(this.KeyboardState, this.MouseState);
         Engine.Projection = _projection;
         Engine.View = _view;
-        Engine.CurrentKeyboard = input;
-        Engine.CurrentMouse = mouse;
         Engine.CurrentCursorState = CursorState;
 
         if (!IsFocused) return;
@@ -168,18 +166,18 @@ public class Main : GameWindow {
         if (Engine.Player.CameraObj == null) throw new Exception("[#red][ERROR]: Something went wrong, camera is null: see file main.cs (line ~102)");
 
         // Full Screen enable/disable
-        if (input.IsKeyReleased(Keys.F11)) {
+        if (Input.GetKeyDown(Keys.F11)) {
             Engine.GlobalWindowState.IsFullScreen = !Engine.GlobalWindowState.IsFullScreen;
             WindowState = Engine.GlobalWindowState.IsFullScreen ? WindowState.Fullscreen : WindowState.Normal;
         }
 
-        gameConsole.ProcessInput(input);
+        gameConsole.ProcessInput(KeyboardState);
         Engine.GlobalWindowState.InConsole = gameConsole.IsOpen;
         // Console open/close
         if (gameConsole != null && gameConsole.IsOpen) {
             CursorState = CursorState.Normal;
         } else {
-            if (input.IsKeyReleased(Keys.F3)) { 
+            if (Input.GetKeyDown(Keys.F3)) { 
                 if (Engine.CanF3) {
                     Engine.GlobalWindowState.InDebugMenu = !Engine.GlobalWindowState.InDebugMenu;
                 } else {
@@ -190,13 +188,11 @@ public class Main : GameWindow {
             CursorState = Engine.GlobalWindowState.InPause ? CursorState.Normal : CursorState.Grabbed;
         }
 
-        Input.Update(this.KeyboardState, this.MouseState);
-
         // Script Update Data
         if (gameConsole == null || !gameConsole.IsOpen) {
             _userGame.Update();
-            if (_userGame.ActiveCamera != null) {
-                _activeCameraRef = _userGame.ActiveCamera;
+            if (_userGame.camera != null) {
+                _activeCameraRef = _userGame.camera;
                 _view = _activeCameraRef.GetViewMatrix();
             }
 
