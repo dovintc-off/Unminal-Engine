@@ -12,8 +12,7 @@ using Unminal.Render.Billboards;
 using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
 using Unminal.Core.ResourcesManager;
-using System.Runtime.InteropServices;
-using System.Text;
+using Unminal.Core.Input;
 
 [SupportedOSPlatform("windows")]
 public class Main : GameWindow {
@@ -163,11 +162,6 @@ public class Main : GameWindow {
 
         if (!IsFocused) return;
 
-        if (input.IsKeyReleased(Keys.Escape)) {
-            Engine.GlobalWindowState.InPause = !Engine.GlobalWindowState.InPause;
-            CursorState = Engine.GlobalWindowState.InPause ? CursorState.Normal : CursorState.Grabbed;
-        }
-
         if (gameConsole == null) throw new Exception("[#red][ERROR]: Console Is Null"); 
 
         Engine.Player.CameraObj = _activeCameraRef;
@@ -195,6 +189,8 @@ public class Main : GameWindow {
 
             CursorState = Engine.GlobalWindowState.InPause ? CursorState.Normal : CursorState.Grabbed;
         }
+
+        Input.Update(this.KeyboardState, this.MouseState);
 
         // Script Update Data
         if (gameConsole == null || !gameConsole.IsOpen) {
