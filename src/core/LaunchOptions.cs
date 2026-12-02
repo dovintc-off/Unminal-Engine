@@ -13,25 +13,28 @@ using System.Reflection;
 
 public class DebugCommand : LaunchOptionBase {
     public override string[] Names => ["debug", "-debug", "--debug"];
-    public override string Desc => "Включает режим отладки движка";
+    public override string Desc => LM.Get("LaunchOptions.Debug.Desc");
     public override void Execute(string[]? args) {
-        Info("Режим отладки активирован!");
+        Info(LM.Get("LaunchOptions.Debug.DebugActivated"));
         Engine.DebugMode = true;
     }
 }
 
 public class InfoCommand : LaunchOptionBase {
     public override string[] Names => ["info", "-info", "--info", "help", "-help", "--help"];
-    public override string Desc => "Отображает дополнительную информацию";
+    public override string Desc => LM.Get("LaunchOptions.Info.ShowAditionalInformation");
     public override void Execute(string[]? args) {
-        Console.WriteLine("[#white]This is [#cyan]Unminal Engine");
-        Console.WriteLine("[#white]Author: [#136023]Dov1ntc");
-        Console.WriteLine("[#white]See more about Unminal: https://github.com/dovintc-off/Unminal-Engine");
-        Console.WriteLine("[#white]See wiki about Unminal: https://github.com/dovintc-off/Unminal-wiki");
-        Console.WriteLine("[#white]Version: [#yellow]0.2.4-prerelease-2");
-        Console.WriteLine("[#white]Usage commands:");
+        Console.WriteLine(LM.Get("LaunchOptions.Info.Line1"));
+        Console.WriteLine(LM.Get("LaunchOptions.Info.Line2"));
+        Console.WriteLine(LM.Get("LaunchOptions.Info.Line3"));
+        Console.WriteLine(LM.Get("LaunchOptions.Info.Line4"));
+        Console.WriteLine(LM.Get("LaunchOptions.Info.Line5"));
+        Console.WriteLine(LM.Get("LaunchOptions.Info.Line6"));
         foreach (LaunchOptionBase command in LaunchManager.Commands) {
-            Console.WriteLine($"   [#cyan][{command.Names[0]}] [#white]{command.Desc}. [#green]Другие имена: {string.Join(", ", command.Names)}");
+            Console.WriteLine(LM.Get(
+                "LaunchOptions.Info.LineCycle",
+                new object[] { command.Names[0], command.Desc, string.Join(", ", command.Names) }
+            ));
         }
         Console.Write("\n\n");
     }
@@ -39,9 +42,9 @@ public class InfoCommand : LaunchOptionBase {
 
 public class EnadleTelemetry : LaunchOptionBase {
     public override string[] Names => ["telemetry", "-telemetry", "--telemetry"];
-    public override string Desc => "Включает телеметрию";
+    public override string Desc => LM.Get("LaunchOptions.Telemetry.Desc");
     public override void Execute(string[]? args) {
-        Info("Telemetry is enabled");
+        Info(LM.Get("LaunchOptions.Telemetry.IsEnabled"));
         Engine.Telemetry = true;
     }
 }
@@ -49,16 +52,16 @@ public class EnadleTelemetry : LaunchOptionBase {
 public class Run : LaunchOptionBase {
     public override string[] Names => ["run"];
     Script? script;
-    public override string Desc => "Запускает движок";
+    public override string Desc => LM.Get("LaunchOptions.Run.Desc");
     public override bool RunEngine => true;
     public override void Execute(string[]? args) {
         string folderPath = Environment.CurrentDirectory;
         string[] Files = Directory.GetFiles(folderPath, "*.unmproj");
         if (Files.Count() > 1 ) {
-            Exit($"[#red]Найдено больше чем один файл проекта: {string.Join(", ", Files)}");
+            Exit(LM.Get("LaunchOptions.Run.MoreThanSingleFileProject", string.Join(", ", Files)));
         }
         if (Files.Count() == 0) {
-            Exit($"[#red]Файл проекта не найден, используйте new <имя> для создания проекта");
+            Exit(LM.Get("LaunchOptions.Run.FileProjectNotFound"));
         }
 
         string unmPtojContent = File.ReadAllText(Files[0]);
@@ -72,7 +75,7 @@ public class Run : LaunchOptionBase {
         string EntryFilePath = Path.Combine(folderPath, config.Entry);
 
         if (!File.Exists(EntryFilePath)) {
-            Exit($"Указан не верный путь к точке входа");
+            Exit(LM.Get("LaunchOptions.Run.WrongPathToEntryPoint"));
         }
 
         Assembly assembly = Compile(EntryFilePath);
@@ -92,7 +95,7 @@ public class Run : LaunchOptionBase {
         }
 
         if (script == null) {
-            throw new Exception("[#red]Script class not found!");
+            throw new Exception(LM.Get("LaunchOptions.Run.ScriptClassNotFound"));
         } else {
             new Main.Main(script).Run();
         }
@@ -112,7 +115,7 @@ public class Run : LaunchOptionBase {
         ) as string;
 
         if (string.IsNullOrWhiteSpace(trustedAssemblies))
-            throw new Exception("Cannot find trusted platform assemblies.");
+            throw new Exception(LM.Get("LaunchOptions.Run.CantFindPlatformAssembly"));
 
         var references = trustedAssemblies
             .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
@@ -137,7 +140,7 @@ public class Run : LaunchOptionBase {
             foreach (var diagnostic in result.Diagnostics)
                 Console.WriteLine(diagnostic);
 
-            throw new Exception("Compilation failed!");
+            throw new Exception(LM.Get("LaunchOptions.Run.CompilationFailed"));
         }
 
         return Assembly.Load(stream.ToArray());
@@ -159,7 +162,7 @@ public class ProjectInfo
 
 public class CreateProject : LaunchOptionBase {
     public override string[] Names => ["new"];
-    public override string Desc => "<name> Создает новый проект";
+    public override string Desc => LM.Get("LaunchOptions.CreateProject.Desc");
     public override int ArgsNeed => 1;
 
     public override void Execute(string[]? args) {
@@ -273,6 +276,6 @@ public class CreateProject : LaunchOptionBase {
         """;
         string CubeDataPath = Path.Combine(Environment.CurrentDirectory, "cube.obj");
         File.WriteAllText(CubeDataPath, cubeData);  
-        Console.WriteLine($"[#white]Project [#cyan][{name}][#white] is created!");
+        Console.WriteLine(LM.Get("LaunchOptions.CreateProject.Created", name));
     }
 }

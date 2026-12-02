@@ -42,8 +42,8 @@ public class ScriptNotFound : Exception {
     public ScriptNotFound(string message, System.Exception exception) : base(message, exception) {}
     public ScriptNotFound(ScriptType scriptType) : this("", scriptType) {}
     public ScriptNotFound(string message, ScriptType scriptType) : base(scriptType switch {
-        ScriptType.Lua => $"{message} (Lua скрипт не найден)",
-        ScriptType.CSharp => $"{message} (C# скрипт не найден)",
+        ScriptType.Lua => LM.Get("Exception.LuaScriptNotFound", [message]),
+        ScriptType.CSharp => LM.Get("Exception.CsharpScriptNotFound", [message]),
         _ => message
     }) {}
 }

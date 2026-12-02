@@ -8,11 +8,11 @@ using System.Runtime.CompilerServices;
 public static class GetPath {
     public static string GetCorrectPath(string virtualPath, bool Logging = false, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) {
         if (string.IsNullOrWhiteSpace(virtualPath))
-            throw new ArgumentException("Path cannot be null or empty.", nameof(virtualPath));
+            throw new ArgumentException(LM.Get("Path.Empty"), nameof(virtualPath));
         ValidateNoTraversal(virtualPath);
         string fullpath = Engine.Paths.BaseFolder + virtualPath;
 
-        if (Logging) Log.Create(Log.LogType.INFO, $"Load file: {fullpath}", file:file, line:line);
+        if (Logging) Log.Create(Log.LogType.INFO, LM.Get("Path.LoadedFile", [fullpath]), file:file, line:line);
         return fullpath;
     }
 
@@ -26,7 +26,7 @@ public static class GetPath {
             try {
                 result[i] = GetCorrectPath(virtualPaths[i]);
             } catch (Exception ex) {
-                throw new InvalidOperationException($"Failed to resolve path at index [{i}] ('{virtualPaths[i]}'): {ex.Message}", ex);
+                throw new InvalidOperationException(LM.Get("Path.ResolveFailed", [i, virtualPaths[i], ex.Message]));
             }
         }
         return result;
@@ -36,7 +36,7 @@ public static class GetPath {
         string FolderFrom = Path.GetFullPath(Directory.GetCurrentDirectory());
 
         if (string.IsNullOrWhiteSpace(virtualPath)) {
-            Log.Create(Log.LogType.ERROR, "Virtual LUA path is null or white space");
+            Log.Create(Log.LogType.ERROR, LM.Get("Path.LuaEmpty"));
             return "";
         }
 
@@ -45,21 +45,21 @@ public static class GetPath {
         string relative = Path.GetRelativePath(FolderFrom, path);
 
         if (relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar,StringComparison.Ordinal) || Path.IsPathRooted(relative)) {
-            Log.Create(Log.LogType.WARNING, "Going outside the allowed folder");
+            Log.Create(Log.LogType.WARNING, LM.Get("Path.OutsideAllowedFolder"));
             return "";
         }
 
         if (File.Exists(path)) {
-            if (Logging) Log.Create(Log.LogType.INFO, $"Load file: {path}", file:file, line:line);
+            if (Logging) Log.Create(Log.LogType.INFO, LM.Get("Path.LoadedFile", path), file:file, line:line);
             return path;   
         } else {
-            Log.Create(Log.LogType.ERROR, $"{path} is not exists.");
+            Log.Create(Log.LogType.ERROR, LM.Get("Path.PathNoyExists", [path]));
             return "";
         }
     }
 
     private static void ValidateNoTraversal(string path) {
         if (path.Contains("..", StringComparison.Ordinal))
-            Log.Create(Log.LogType.ERROR, $"Path traversal ('..') is not allowed. Got: '{path}'");
+            Log.Create(Log.LogType.ERROR, LM.Get("Path.TraversalNotAllowed", [path]));
     }
 }

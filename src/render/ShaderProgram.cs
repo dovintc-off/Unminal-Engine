@@ -16,7 +16,7 @@ public class Shader: IDisposable {
 
     public Shader(Stream vertFile, Stream fragFile) {
         if (vertFile == null || fragFile == null){
-            Log.Create(Log.LogType.ERROR, "Vertex or fragment shader file not found", CrashGame: true, ""); 
+            Log.Create(Log.LogType.ERROR, LM.Get("Shader.VertOrFragShaderFileNotFound"), CrashGame: true, ""); 
             throw new FileNotFoundException();
         }
 
@@ -63,14 +63,14 @@ public class Shader: IDisposable {
     {   
         GL.GetShader(shaderId, ShaderParameter.CompileStatus, out int success);
         if (success == 0)
-            throw new Exception($"[ShaderProgram] Shader Error: {GL.GetShaderInfoLog(shaderId)}");
+            throw new Exception(LM.Get("Shader.ShaderCompilationError", GL.GetShaderInfoLog(shaderId)));
     }
 
     public void CheckShaderLink()
     {
         GL.GetProgram(_handle, GetProgramParameterName.LinkStatus, out int success);
         if (success == 0)
-            throw new Exception($"[ShaderProgram] Link Error: {GL.GetProgramInfoLog(_handle)}");
+            throw new Exception(LM.Get("Shader.ShaderLinkError", GL.GetProgramInfoLog(_handle)));
     }
 
     public void SetVector3(string name, Vector3 vector)

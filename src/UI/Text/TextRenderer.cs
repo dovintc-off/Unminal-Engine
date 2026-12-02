@@ -62,20 +62,20 @@ public class Text : IDisposable {
             using var readerVert = new StreamReader(vert);
             vertCode = readerVert.ReadToEnd();
             if (string.IsNullOrWhiteSpace(vertCode)) {
-                Log.Create(Log.LogType.ERROR, "Vertex shader is null or white space", true, "Vertex shader is null or white space");
+                Log.Create(Log.LogType.ERROR, LM.Get("TextRenderer.VertexShaderEmpty"), true, LM.Get("TextRenderer.VertexShaderEmpty"));
             }
         } else {
-            Log.Create(Log.LogType.ERROR, "Vertex shader not found", true, "Vertex shader not found");
+            Log.Create(Log.LogType.ERROR, LM.Get("TextRenderer.VertexShaderNotFound"), true, LM.Get("TextRenderer.VertexShaderNotFound"));
         }
 
         if (frag != null) {
             using var readerFrag = new StreamReader(frag);
             fragCode = readerFrag.ReadToEnd();
             if (string.IsNullOrWhiteSpace(fragCode)) {
-                Log.Create(Log.LogType.ERROR, "Fragment shader is null or white space", true, "Fragment shader is null or white space");
+                Log.Create(Log.LogType.ERROR, LM.Get("TextRenderer.FragmentShaderEmpty"), true, LM.Get("TextRenderer.FragmentShaderEmpty"));
             }
         } else {
-            Log.Create(Log.LogType.ERROR, "Fragment shader not found", true, "Fragment shader not found");
+            Log.Create(Log.LogType.ERROR, LM.Get("TextRenderer.FragmentShaderNotFound"), true, LM.Get("TextRenderer.FragmentShaderNotFound"));
         }
 
         int vertShader = GL.CreateShader(ShaderType.VertexShader);
@@ -103,7 +103,7 @@ public class Text : IDisposable {
         GL.GetShader(shader, ShaderParameter.CompileStatus, out int success);
         if (success == 0) {
             string log = GL.GetShaderInfoLog(shader);
-            throw new Exception($"{type} Shader Compilation Error:\n{log}");
+            throw new Exception(LM.Get("TextRenderer.ShaderCompilationError", type, Environment.NewLine + log));
         }
     }
     private void AddVertex(float x, float y, float z, float u, float v, Vector4 color) {

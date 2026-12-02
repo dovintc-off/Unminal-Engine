@@ -14,7 +14,7 @@ public static class ResourceManager {
     private static string? _projectName;
     private static bool _isLoaded = false;
     public static void Load() {
-        if (_isLoaded) {Log.Create(Log.LogType.ERROR, "Cant run more than 1 time"); return;}
+        if (_isLoaded) {Log.Create(Log.LogType.ERROR, LM.Get("ResourceManager.AlreadyLoaded")); return;}
         _assembly = Assembly.GetExecutingAssembly();
         _projectName = _assembly.GetName().Name!;
         ReadBuild();
@@ -22,7 +22,7 @@ public static class ResourceManager {
         if (_config == null || _config.fonts == null || _config.shaders == null || _config.textures == null) return;
         if (!Engine.DebugMode) return;
         foreach (var name in _assembly.GetManifestResourceNames()) {
-            Log.Create(Log.LogType.INFO, $"Доступен Embedded Resource: [#darkgreen][[#green]{name}[#darkgreen]]");
+            Log.Create(Log.LogType.INFO, LM.Get("ResourceManager.EmbeddedResourceAvailable", $"[#darkgreen][[#green]{name}[#darkgreen]]"));
         }
     }
 
@@ -31,7 +31,7 @@ public static class ResourceManager {
         IsInitedAssembly();
         using Stream? stream =  _assembly!.GetManifestResourceStream(resourceName);
         // Проверяет что файл сборки не пуст
-        if (stream == null) throw new Exception($"Build file is not found");
+        if (stream == null) throw new Exception(LM.Get("ResourceManager.BuildFileNotFound"));
         using StreamReader reader = new StreamReader(stream);
         string buildInfo = reader.ReadToEnd();
         _config = JsonSerializer.Deserialize<BuildConfig>(buildInfo);
@@ -78,15 +78,15 @@ public static class ResourceManager {
     private static void IsInitedConfig() {
         // Проверка на существование конфига
         if (_config == null) {
-            Log.Create(Log.LogType.ERROR, "Build file is not readed");
-            throw new Exception("Build file is not readed");
+            Log.Create(Log.LogType.ERROR, LM.Get("ResourceManager.BuildFileNotRead"));
+            throw new Exception(LM.Get("ResourceManager.BuildFileNotRead"));
         }
     }
     private static void IsInitedAssembly() {
         // Проверка на существование сборки
         if (_assembly == null) {
-            Log.Create(Log.LogType.ERROR, "Assembly is not created");
-            throw new Exception("Assembly is not created");
+            Log.Create(Log.LogType.ERROR, LM.Get("ResourceManager.AssemblyNotCreated"));
+            throw new Exception(LM.Get("ResourceManager.AssemblyNotCreated"));
         }
     }
     // Для загрузки других файлов или по полному пути
@@ -116,7 +116,7 @@ public static class ResourceManager {
             string fullName = $"{_projectName}.Assets.{category}.{_path}";
             IsInitedAssembly();
             if (Engine.DebugMode)
-                Log.Create(Log.LogType.INFO, $"The resource [#darkgreen][[#green]{fullName}[#darkgreen]][#white] was requested");
+                Log.Create(Log.LogType.INFO, LM.Get("ResourceManager.ResourceRequested", $"[#darkgreen][[#green]{fullName}[#darkgreen]][#white]"));
             // Создает объект класса Stream в случае не нахождения файла вернет null
             // Обязательно используете using чтобы Stream закрылся сам
             return _assembly!.GetManifestResourceStream(fullName);

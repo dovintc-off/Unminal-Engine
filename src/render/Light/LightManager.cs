@@ -36,7 +36,7 @@ public class LightManager : IDisposable {
 
     public void AddLight(LightData light) {
         if (_lights.Count >= MaxLights) {
-            Log.Create(Log.LogType.WARNING, $"Max lights limit ({MaxLights}) reached.");
+            Log.Create(Log.LogType.WARNING, LM.Get("LightManager.ReachedLimit", [MaxLights]));
             return;
         }
         _lights.Add(light);

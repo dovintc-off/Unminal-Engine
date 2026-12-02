@@ -43,7 +43,7 @@ public class GameObject : IDisposable {
 
     public void Draw() {
         if (Engine.Player.CameraObj == null) {
-            Log.Create(Log.LogType.WARNING, "Camera is null");
+            Log.Create(Log.LogType.WARNING, LM.Get("Exception.CameraNull"));
             return;
         }
         if (Mesh == null || Shader == null) return;

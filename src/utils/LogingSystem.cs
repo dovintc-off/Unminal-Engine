@@ -29,7 +29,9 @@ public static class Log {
         Console.WriteLine(FinalLogText);
 
         if (CrashGame) {
-            string message = string.IsNullOrWhiteSpace(CrashError) ? "Game Crashed!" : $"Game Crashed: {CrashError}";
+            string message = string.IsNullOrWhiteSpace(CrashError) 
+                ? LM.Get("Exception.GameCrashed") 
+                : LM.Get("Exception.GameCrashedWithExactError", [CrashError]);
             SaveLog();
             throw new Crash(message);
         }
@@ -40,7 +42,9 @@ public static class Log {
         Logs.Add(LogText);
 
         if (CrashGame) {
-            string message = string.IsNullOrWhiteSpace(CrashError) ? "Game Crashed!" : $"Game Crashed: {CrashError}";
+            string message = string.IsNullOrWhiteSpace(CrashError) 
+                ? LM.Get("Exception.GameCrashed") 
+                : LM.Get("Exception.GameCrashedWithExactError", [CrashError]);
             SaveLog();
             throw new Crash(message);
         }
@@ -51,7 +55,9 @@ public static class Log {
         string FinalLogText = $"{prefix}{textcolor}{LogText}{resetcolor}Called in {calledFileName}:{line}";
         Logs.Add(FinalLogText);
         if (CrashGame) {
-            string message = string.IsNullOrWhiteSpace(CrashError) ? "Game Crashed!" : $"Game Crashed: {CrashError}";
+            string message = string.IsNullOrWhiteSpace(CrashError)
+                ? LM.Get("Exception.GameCrashed") 
+                : LM.Get("Exception.GameCrashedWithExactError", [CrashError]);
             SaveLog();
             throw new Crash(message);
         }
@@ -75,12 +81,12 @@ public static class Log {
     }
 
     private static void SaveLog(string pathToFile = "Assets/data/Log.txt"){
-        Log.Create(LogType.WARNING, "Эта функция временн не доступна");
+        Log.Create(LogType.WARNING, LM.Get("Exception.FuncTemporarilyUnavailable"));
         // File.AppendAllLines(GetPath.GetPath.GetCorrectPath(pathToFile, true), Logs);
     }
     private static void ClearFileLog(string pathToFile = "Assets/data/Log.txt") {
         File.WriteAllText(GetPath.GetPath.GetCorrectPath(pathToFile, true), "");
-        Log.Create(LogType.WARNING, "Эта функция временн не доступна");
+        Log.Create(LogType.WARNING, LM.Get("Exception.FuncTemporarilyUnavailable"));
     }
     private static void ClearLog(){Logs.Clear();}
 }

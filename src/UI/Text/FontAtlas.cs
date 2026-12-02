@@ -81,7 +81,7 @@ public class Atlas : IDisposable {
                     if (currentY + hPixels > Height) {
                         Log.Create(
                             Log.LogType.WARNING,
-                            $"Font atlas overflow! Symbol: '{c}'"
+                            LM.Get("FontAtlas.Overflow", [c])
                         );
                         break;
                     }
@@ -126,7 +126,7 @@ public class Atlas : IDisposable {
 
                     Log.Create(
                         Log.LogType.DEBUG,
-                        $"Font atlas saved to: {outputPath}"
+                        LM.Get("FontAtlas.DebugAtlasSaved", outputPath)
                     );
                 }
 

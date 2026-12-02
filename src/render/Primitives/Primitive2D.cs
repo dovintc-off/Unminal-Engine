@@ -1,3 +1,4 @@
+
 // Unminal Engine - Copyright (C) 2026 Dov1ntc
 // Licensed under GNU AGPLv3 with No-Misattribution Addendum
 // See LICENSE file for details.
@@ -36,20 +37,20 @@ public abstract class Primitive2D : IDisposable {
             using var readerVert = new StreamReader(vert);
             vertCode = readerVert.ReadToEnd();
             if (string.IsNullOrWhiteSpace(vertCode)) {
-                Log.Create(Log.LogType.ERROR, "Vertex shader is null or white space", true, "Vertex shader is null or white space");
+                Log.Create(Log.LogType.ERROR, LM.Get("Primitive2D.VertexShaderEmpty"), true, LM.Get("Primitive2D.VertexShaderEmpty"));
             }
         } else {
-            Log.Create(Log.LogType.ERROR, "Vertex shader not found", true, "Vertex shader not found");
+            Log.Create(Log.LogType.ERROR, LM.Get("Primitive2D.VertexShaderNotFound"), true, LM.Get("Primitive2D.VertexShaderNotFound"));
         }
 
         if (frag != null) {
             using var readerFrag = new StreamReader(frag);
             fragCode = readerFrag.ReadToEnd();
             if (string.IsNullOrWhiteSpace(fragCode)) {
-                Log.Create(Log.LogType.ERROR, "Fragment shader is null or white space", true, "Fragment shader is null or white space");
+                Log.Create(Log.LogType.ERROR, LM.Get("Primitive2D.FragmentShaderEmpty"), true, LM.Get("Primitive2D.FragmentShaderEmpty"));
             }
         } else {
-            Log.Create(Log.LogType.ERROR, "Fragment shader not found", true, "Fragment shader not found");
+            Log.Create(Log.LogType.ERROR, LM.Get("Primitive2D.FragmentShaderNotFound"), true, LM.Get("Primitive2D.FragmentShaderNotFound"));
         }
 
         int vertShader = GL.CreateShader(ShaderType.VertexShader);
@@ -88,14 +89,14 @@ public abstract class Primitive2D : IDisposable {
     {   
         GL.GetShader(shaderId, ShaderParameter.CompileStatus, out int success);
         if (success == 0)
-            throw new Exception($"[Primitive2D] Shader Error: {GL.GetShaderInfoLog(shaderId)}");
+            throw new Exception(LM.Get("Primitive2D.ShaderCompilationError", GL.GetShaderInfoLog(shaderId)));
     }
 
     public void CheckShaderLink()
     {
         GL.GetProgram(ShaderProgram, GetProgramParameterName.LinkStatus, out int success);
         if (success == 0)
-            throw new Exception($"[Primitive2D] Link Error: {GL.GetProgramInfoLog(ShaderProgram)}");
+            throw new Exception(LM.Get("Primitive2D.ShaderLinkError", GL.GetProgramInfoLog(ShaderProgram)));
     }
 
     protected abstract float[] GetVertices();

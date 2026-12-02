@@ -33,7 +33,7 @@ public class Texture2D : IDisposable {
         Stream fragFile = ResourceManager.GetShader("ui2d.frag")!;
 
         if (vertFile == null || fragFile == null) {
-            throw new FileNotFoundException("Файлы шейдеров ui2d.vert или ui2d.frag не найдены внутри сборки");
+            throw new FileNotFoundException(LM.Get("Texture2d.ShadersNotFound"));
         }
 
         string vertShaderCode;
@@ -51,7 +51,7 @@ public class Texture2D : IDisposable {
         GL.CompileShader(vertexShader);
         GL.GetShader(vertexShader, ShaderParameter.CompileStatus, out int vertStatus);
         if (vertStatus == 0) {
-            throw new Exception($"Vertex Compile Error: {GL.GetShaderInfoLog(vertexShader)}");
+            throw new Exception(LM.Get("Texture2d.ShaderErrorCompile", ["Vertex", GL.GetShaderInfoLog(vertexShader)]));
         }
 
         // 2. Фрагментный шейдер
@@ -60,7 +60,7 @@ public class Texture2D : IDisposable {
         GL.CompileShader(fragmentShader);
         GL.GetShader(fragmentShader, ShaderParameter.CompileStatus, out int fragStatus);
         if (fragStatus == 0) {
-            throw new Exception($"Fragment Compile Error: {GL.GetShaderInfoLog(fragmentShader)}");
+            throw new Exception(LM.Get("Texture2d.ShaderErrorCompile", ["Fragment", GL.GetShaderInfoLog(fragmentShader)]));
         }
 
         _uiShaderHandle = GL.CreateProgram();
@@ -69,7 +69,7 @@ public class Texture2D : IDisposable {
         GL.LinkProgram(_uiShaderHandle);
         GL.GetProgram(_uiShaderHandle, GetProgramParameterName.LinkStatus, out int linkStatus);
         if (linkStatus == 0) {
-            throw new Exception($"Link Error: {GL.GetProgramInfoLog(_uiShaderHandle)}");
+            throw new Exception(LM.Get("Texture2d.LinkError", GL.GetProgramInfoLog(_uiShaderHandle)));
         }
 
         GL.DetachShader(_uiShaderHandle, vertexShader);
@@ -163,7 +163,7 @@ public class Texture2D : IDisposable {
     private static Texture2D LoadFromInternalFile (string internalPath) {
         using Stream? stream = ResourceManager.Get(internalPath);
         if (stream == null) {
-            throw new Exception($"Internal file is not found: {internalPath}");
+            throw new Exception(LM.Get("Texture2d.InternalFileNotFound", internalPath));
         }
         return LoadFromStream(stream);
     }

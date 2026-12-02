@@ -35,7 +35,7 @@ public class Billboard {
         if (_isInitialized) return;
 
         if (vertFile == null || fragFile == null) {
-            Log.Create(Log.LogType.ERROR, "billboard shaders is null (stream)");
+            Log.Create(Log.LogType.ERROR, LM.Get("Billboard.ShaderIsNull"));
             return;    
         }
 

@@ -21,3 +21,4 @@ global using Unminal.Core.State;
 global using Unminal.Utils.GetPath;
 global using Unminal.Utils.Loging;
 global using Console = Unminal.Core.EngineConsole.Console;
+global using LM = Unminal.Utils.Localization.LocalizationManager;

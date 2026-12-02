@@ -56,7 +56,7 @@ public class Skybox : IDisposable
         
         GL.GetShader(vertShader, ShaderParameter.CompileStatus, out int vSuccess);
         if (vSuccess == 0) {
-            Log.Create(Log.LogType.ERROR, "Vertex Shader Error: " + GL.GetShaderInfoLog(vertShader));
+            Log.Create(Log.LogType.ERROR, LM.Get("Texture2d.ShaderErrorCompile", ["Vertex", GL.GetShaderInfoLog(vertShader)]));
         }
 
         int fragShader = GL.CreateShader(ShaderType.FragmentShader);
@@ -65,7 +65,7 @@ public class Skybox : IDisposable
 
         GL.GetShader(fragShader, ShaderParameter.CompileStatus, out int fSuccess);
         if (fSuccess == 0) {
-            Log.Create(Log.LogType.ERROR, "Fragment Shader Error: " + GL.GetShaderInfoLog(fragShader));
+            Log.Create(Log.LogType.ERROR, LM.Get("Texture2d.ShaderErrorCompile", ["Fragment", GL.GetShaderInfoLog(fragShader)]));
         }
 
         _shaderProgram = GL.CreateProgram();
@@ -76,7 +76,7 @@ public class Skybox : IDisposable
         GL.GetProgram(_shaderProgram, GetProgramParameterName.LinkStatus, out int lSuccess);
         if (lSuccess == 0)
         {
-            Log.Create(Log.LogType.ERROR, "Link Error: " + GL.GetProgramInfoLog(_shaderProgram));
+            Log.Create(Log.LogType.ERROR, LM.Get("Texture2d.LinkError", GL.GetProgramInfoLog(_shaderProgram)));
         }
 
         GL.DeleteShader(vertShader);
@@ -117,7 +117,7 @@ public class Skybox : IDisposable
             {
                 if (!File.Exists(faces[i]))
                 {
-                    Log.Create(Log.LogType.ERROR, $"File not found: {faces[i]}");
+                    Log.Create(Log.LogType.ERROR, LM.Get("Exception.FileNotFound", faces[i]));
                     GL.TexImage2D(TextureTarget.TextureCubeMapPositiveX + i, 0, PixelInternalFormat.Rgb, 1, 1, 0, PixelFormat.Rgb, PixelType.UnsignedByte, IntPtr.Zero);
                     continue;
                 }
@@ -157,7 +157,7 @@ public class Skybox : IDisposable
             }
             catch (Exception ex)
             {
-                Log.Create(Log.LogType.ERROR, $"Cant Loading face {i} ({faces[i]}): {ex.Message}");
+                Log.Create(Log.LogType.ERROR, LM.Get("Skybox.CantLoadFace", [i, faces[i], ex.Message]));
                 GL.TexImage2D(TextureTarget.TextureCubeMapPositiveX + i, 0, PixelInternalFormat.Rgb, 1, 1, 0, PixelFormat.Rgb, PixelType.UnsignedByte, IntPtr.Zero);
             }
         }
