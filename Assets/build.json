@@ -30,6 +30,8 @@
         "SB_top.png"
     ],
     "data": [
-        "config.json"
+        "config.json",
+        "Localization.base.prop",
+        "Localization.ru-RU.prop"
     ]
 }

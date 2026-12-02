@@ -25,6 +25,7 @@
     <EmbeddedResource Include="Assets\textures\*.*" />
     <EmbeddedResource Include="Assets\shaders\*.*" />
     <EmbeddedResource Include="Assets\data\*.*" />
+    <EmbeddedResource Include="Assets\data\Localization\*.prop" />
     <EmbeddedResource Include="Assets\build.json" />
   </ItemGroup>
 </Project>

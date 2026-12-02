@@ -1,5 +1,10 @@
 # All changes in project Unminal
 
+## [0.2.5] - from 2026.12.02
+### **Added**
+- **Input cotroller class:** the main point for receiving keyboard or mouse events in the engine and scripts
+- **Localization:** A localization manager has been created, uploading language files via EmbeddedResource
+
 ## [0.2.4-prerelease-2] - from 2026.07.31
 ### **Added**
 - **2D Primitives:** *Square* (Rectangle), *Circle*, and *Triangle* (26.07)

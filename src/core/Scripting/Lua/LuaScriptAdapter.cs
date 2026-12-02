@@ -30,7 +30,7 @@ public class LuaScriptAdapter : Script {
             _lua.State.Encoding = System.Text.Encoding.UTF8;
 
             _commandRegistry = new LuaCommandRegistry();
-            ActiveCamera = LuaAPI.RegisterApi(_lua, ActiveCamera!, _commandRegistry);
+            camera = LuaAPI.RegisterApi(_lua, camera!, _commandRegistry);
 
             Log.Create(Log.LogType.INFO, $"[Lua] Loading: {_scriptPath}");
             _lua.DoFile(_scriptPath);

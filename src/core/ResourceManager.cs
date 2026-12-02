@@ -3,11 +3,11 @@
 // See LICENSE file for details.
 namespace Unminal.Core.ResourcesManager;
 
+#pragma warning disable CA1416
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-[SupportedOSPlatform("Windows")]
 public static class ResourceManager {
     private static BuildConfig? _config;
     private static Assembly? _assembly;
@@ -94,8 +94,6 @@ public static class ResourceManager {
         path = Regex.Replace(path, @"[\\/]+", ".");
         string fullName = $"{_projectName}.Assets.{path.TrimStart(".")}";
         IsInitedAssembly();
-        if (Engine.DebugMode)
-            Log.Create(Log.LogType.INFO, $"The resource [#darkgreen][[#green]{fullName}[#darkgreen]][#white] was requested");
         // Создает объект класса Stream в случае не нахождения файла вернет null
         // Обязательно используете using чтобы Stream закрылся сам
         return _assembly!.GetManifestResourceStream(fullName);
