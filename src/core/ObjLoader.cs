@@ -7,7 +7,6 @@ using System.Runtime.Versioning;
 using OpenTK.Mathematics;
 
 namespace Unminal.Core.ObjLoader;
-
 public class ObjModel {
     public required float[] Vertices { get; set; }
     public required uint[] Indices { get; set; }

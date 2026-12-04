@@ -5,3 +5,7 @@ edition = "2024"
 
 [lib]
 crate-type = ["cdylib"]
+
+[dependencies]
+cpal = "0.16"
+symphonia = { version = "0.5", features = ["all"] }

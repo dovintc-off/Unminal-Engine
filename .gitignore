@@ -10,6 +10,7 @@ debug/
 /scripts*
 cube.obj*
 mained.lua*
+*learning/
 
 
 # VS Code specific

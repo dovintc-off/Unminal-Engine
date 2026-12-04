@@ -13,7 +13,8 @@ using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
 using Unminal.Core.ResourcesManager;
 using Unminal.Core.Input;
-using YamlDotNet.Core.Tokens;
+using System.Text;
+using System.Runtime.InteropServices;
 
 [SupportedOSPlatform("windows")]
 public class Main : GameWindow {
@@ -64,7 +65,6 @@ public class Main : GameWindow {
 
     protected override void OnLoad() {
         base.OnLoad(); 
-        // Audio.new_sound("HELLO!", 1);
         this.IsVisible = true;
         gameConsole = new Console();
         Engine.CurrentWindow = this;
@@ -438,23 +438,33 @@ public class Main : GameWindow {
     }
 }
 
-// public static class Audio {
-//     [DllImport(
-//         "./unm-audio.dll",
-//         EntryPoint = "new_sound",
-//         CallingConvention = CallingConvention.Cdecl
-//     )]
-//     private static extern void _new_sound(
-//         nint name,
-//         byte format
-//     );
+public static class Audio {
+    [DllImport(
+        "./unm_audio.dll",
+        EntryPoint = "new_sound",
+        CallingConvention = CallingConvention.Cdecl
+    )]
+    private static extern void _new_sound(
+        nint name,
+        byte format
+    );
 
-//     public static void new_sound(string name, byte format) {
-//         byte[] utf8WithNull = Encoding.UTF8.GetBytes(name + '\0');
-//         unsafe {
-//             fixed (byte* ptr = utf8WithNull) {
-//                 _new_sound((nint)ptr, format);       
-//             }
-//         }
-//     }
-// }
+    [DllImport(
+        "./unm_audio.dll",
+        EntryPoint = "get_devices",
+        CallingConvention = CallingConvention.Cdecl
+        )]
+    private static extern void _get_devices();
+    public static void get_devices() {
+        _get_devices();
+    }
+
+    public static void new_sound(string name, byte format) {
+        byte[] utf8WithNull = Encoding.UTF8.GetBytes(name + '\0');
+        unsafe {
+            fixed (byte* ptr = utf8WithNull) {
+                _new_sound((nint)ptr, format);       
+            }
+        }
+    }
+}
