@@ -2,14 +2,14 @@
 // Licensed under GNU AGPLv3 with No-Misattribution Addendum
 // See LICENSE file for details.
 namespace Unminal.UI.TextRender.FontAtlas;
-
+#pragma warning disable CA1416
 using System.Collections.Concurrent;
 using Unminal.UI.TextRender.Glyph;
 using System.Drawing;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
 
-[SupportedOSPlatform("windows")]
+
 public class Atlas : IDisposable {   
     public int TextureID {get; private set;}
     public int Width {get; private set;}

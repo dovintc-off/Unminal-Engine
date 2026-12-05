@@ -7,7 +7,7 @@ using Unminal.Render.Primitive._2D;
 using Unminal.UI.EventBus;
 using Unminal.Core.Input;
 
-[SupportedOSPlatform("windows")]
+
 public class EngineButton : IDisposable {
     public uint ID {get; init;}
     public Square? Bounds {get; set;}

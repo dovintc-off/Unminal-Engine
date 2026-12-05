@@ -7,7 +7,7 @@ using StbImageSharp;
 using Unminal.Core.ResourcesManager;
 using System.Text;
 
-[SupportedOSPlatform("windows")]
+
 public class Texture2D : IDisposable {
     public int Handle { get; private set; }
     public int Width { get; private set; }

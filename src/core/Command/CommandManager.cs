@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Reflection;
 
-[SupportedOSPlatform("windows")]
+
 public static class CommandManager {
     private static readonly Dictionary<string, Action<string[]>> _commands = new();
     private static List<string> NameOfCommands = new List<string>();
@@ -195,7 +195,7 @@ public static class CommandManager {
 
 
 [AttributeUsage(AttributeTargets.Method)]
-[SupportedOSPlatform("windows")]
+
 public class IsCommand : Attribute {
 
     public string Name {get;}
@@ -205,7 +205,7 @@ public class IsCommand : Attribute {
     }
 }
 
-[SupportedOSPlatform("windows")]
+
 public static class CalledMethods {
     public static bool Fov_set(int fov) {
         if (Engine.Player.CameraObj == null) throw new Exception("[#red]Something went wrong, camera is null: see file ExecutedMethods.cs (line ~10)");

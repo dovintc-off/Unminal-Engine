@@ -9,7 +9,6 @@ using YamlDotNet.Serialization.NamingConventions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using System.Reflection;
-#pragma warning disable CA1416
 
 public class DebugCommand : LaunchOptionBase {
     public override string[] Names => ["debug", "-debug", "--debug"];

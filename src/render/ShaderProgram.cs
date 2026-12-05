@@ -5,7 +5,7 @@ namespace Unminal.Render.ShaderProgram;
 
 using System.Text;
 
-[SupportedOSPlatform("windows")]
+
 public class Shader: IDisposable {
     int _handle;
     int vertexShader;

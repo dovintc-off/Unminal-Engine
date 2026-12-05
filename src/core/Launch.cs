@@ -4,7 +4,6 @@
 namespace Unminal.Core.Launch;
 using System.Runtime.CompilerServices;
 using System.Reflection;
-#pragma warning disable CA1416
 public abstract class LaunchOptionBase {
     public abstract string[] Names {get;}
     public abstract string Desc {get;}

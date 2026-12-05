@@ -12,7 +12,7 @@ public class ObjModel {
     public required uint[] Indices { get; set; }
 }
 
-[SupportedOSPlatform("windows")]
+
 public static class ObjLoader {
     public static ObjModel Load(string path) {
         var rawPositions = new List<Vector3>();

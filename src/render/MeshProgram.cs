@@ -6,7 +6,7 @@ namespace Unminal.Render.MeshProgram;
 
 using Main;
 
-[SupportedOSPlatform("windows")]
+
 public class Mesh : IDisposable {
     private int _vao, _vbo, _ebo, _indexCount;
 

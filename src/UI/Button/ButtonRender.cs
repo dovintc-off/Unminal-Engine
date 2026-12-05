@@ -6,7 +6,7 @@ namespace Unminal.UI.ButtonRender;
 using Unminal.UI.ButtonEngine;
 using Unminal.Core.Input;
 
-[SupportedOSPlatform("windows")]
+
 public class RenderButton {
     private readonly Vector4 _normalColor;
     private readonly Vector4 _hoveredColor;

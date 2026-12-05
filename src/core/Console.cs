@@ -9,7 +9,7 @@ using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
 using Unminal.Core.ResourcesManager;
 
-[SupportedOSPlatform("windows")]
+
 public class Console {
     public bool IsOpen {get; private set;} = false;
     public static List<string> History {get; private set;} = new List<string>();

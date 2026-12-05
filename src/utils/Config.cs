@@ -9,7 +9,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Unminal.Core.ResourcesManager;
 
-[SupportedOSPlatform("windows")]
+
 public class Config {
 
     public Config() {

@@ -2,10 +2,10 @@
 // Licensed under GNU AGPLv3 with No-Misattribution Addendum
 // See LICENSE file for details.
 using System.Diagnostics;
+#pragma warning disable CA1416
 
 namespace Unminal.Utils.Diagnostics;
 
-[SupportedOSPlatform("windows")]
 public class PerformanceMonitor : IDisposable {
     private const float UpdateIntervalSeconds = 0.5f;
     private readonly Stopwatch _updateTimer = new();

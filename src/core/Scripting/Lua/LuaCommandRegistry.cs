@@ -6,7 +6,7 @@ namespace Unminal.Core.Scripting.Lua;
 using NLua;
 using Unminal.Core.Command;
 
-[SupportedOSPlatform("windows")]
+
 public sealed class LuaCommandRegistry : IDisposable {
     private readonly Dictionary<string, Action<string[]>> _commands = new();
 

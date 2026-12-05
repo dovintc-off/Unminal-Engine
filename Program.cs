@@ -6,7 +6,7 @@ namespace Unminal;
 using Unminal.Core.ResourcesManager;
 using Unminal.Core.Launch;
 
-[SupportedOSPlatform("windows")]
+
 class Program {
     static void Main(string[] args) {
         Unminal.Utils.Localization.LocalizationManager.SetLanguage("eeees");

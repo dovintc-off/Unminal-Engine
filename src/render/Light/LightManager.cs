@@ -5,7 +5,7 @@ namespace Unminal.Render.Light;
 
 using System.Runtime.InteropServices;
 
-[SupportedOSPlatform("windows")]
+
 public class LightManager : IDisposable {
     public const int MaxLights = 64; 
     public const int LightBlockBinding = 0; 

@@ -8,7 +8,7 @@ using Unminal.UI.ButtonObject;
 using Unminal.UI.ButtonEngine;
 using Unminal.Render.Primitive._2D;
 
-[SupportedOSPlatform("windows")]
+
 public static class UIFactory {
     private static uint _curID;
     

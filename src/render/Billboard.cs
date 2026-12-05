@@ -11,7 +11,7 @@ using Unminal.Render.MeshProgram;
 using Unminal.Render.ShaderProgram;
 using Unminal.Core.ResourcesManager;
 
-[SupportedOSPlatform("windows")]
+
 public class Billboard {
     private static Shader? _sharedShader;
     private static Mesh? _sharedMesh;

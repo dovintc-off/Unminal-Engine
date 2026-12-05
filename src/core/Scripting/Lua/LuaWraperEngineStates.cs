@@ -3,7 +3,7 @@
 // See LICENSE file for details.
 namespace Unminal.Core.Scripting.Lua.WraperStates;
 
-[SupportedOSPlatform("windows")]
+
 public class WraperEngineStates {
     public float dt => Engine.DeltaTime;
     public float tt => (float)Engine.TotalTime;

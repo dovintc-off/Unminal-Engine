@@ -3,7 +3,7 @@
 // See LICENSE file for details.
 namespace Unminal.Render.SkyBox;
 
-[SupportedOSPlatform("windows")]
+
 public class Skybox : IDisposable
 {
     private int _vao;

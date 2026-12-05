@@ -6,7 +6,7 @@ namespace Unminal.Render.Light;
 using Unminal.Render.ShaderProgram;
 
 
-[SupportedOSPlatform("windows")]
+
 public class ForwardUBOPipeline : ILightingPipeline {
     private readonly LightManager _lightManager;
 

@@ -8,7 +8,7 @@ using Unminal.Render.MeshProgram;
 using Unminal.Render.ShaderProgram;
 using Unminal.Core.ResourcesManager;
 
-[SupportedOSPlatform("windows")]
+
 public class GameObject : IDisposable {
     public Mesh? Mesh { get; set; }
     public Shader? Shader { get; set; }

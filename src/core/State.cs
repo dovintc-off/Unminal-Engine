@@ -10,7 +10,7 @@ using Unminal.Render.Light;
 using Unminal.Utils.ConfigManager;
 using Unminal.Core.Input.Mouse.VisualState;
 
-[SupportedOSPlatform("windows")]
+
 public static class Engine {
     // Global states
     public static string ScriptingSystem = "";
@@ -62,6 +62,7 @@ public static class Engine {
 
     public static class Paths {
         // path to folder where located Unminal.exe file
+        public static Dictionary<string, string> LibraryPaths {get; set;} = new();
         public static string BaseFolder {get; set;} = "";
         public class Config {
             private static readonly Dictionary<string, string> _ = new() {

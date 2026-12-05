@@ -3,7 +3,7 @@
 // See LICENSE file for details.
 namespace Unminal.Core.PlayerCamera;
 
-[SupportedOSPlatform("windows")]
+
 public class Camera {
     public Vector3 Front => _front;
     public Vector3 Position { get; set; }

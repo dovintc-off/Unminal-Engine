@@ -6,7 +6,7 @@ namespace Unminal.Core.Input.Mouse;
 using Unminal.Core.Input.Mouse.VisualState;
 using System.Runtime.InteropServices;
 
-[SupportedOSPlatform("windows")]
+
 public static class Cursor {
     private static readonly Dictionary<CursorVisualState, int> CursorMap = new() {
         [CursorVisualState.Normal] = 32512, // IDC_ARROW

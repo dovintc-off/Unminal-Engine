@@ -4,7 +4,6 @@
 namespace Unminal.Utils.Loging;
 using System.Runtime.CompilerServices;
 
-[SupportedOSPlatform("windows")]
 public static class Log {
     public enum LogType {
         ERROR, INFO, WARNING, SUCCESS, DEBUG

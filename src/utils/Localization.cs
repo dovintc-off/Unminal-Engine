@@ -1,6 +1,5 @@
 namespace Unminal.Utils.Localization;
 
-#pragma warning disable CA1416
 using System.Reflection;
 
 public static class LocalizationManager {

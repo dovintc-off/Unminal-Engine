@@ -8,7 +8,7 @@ using OpenTK.Mathematics;
 using Unminal.Core.Scripting.Lua.API;
 using Unminal.Core.Scripting.Script;
 
-[SupportedOSPlatform("windows")]
+
 public class LuaScriptAdapter : Script {
     private readonly string _scriptPath;
     private Lua? _lua;

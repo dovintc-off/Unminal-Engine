@@ -3,7 +3,6 @@
 // See LICENSE file for details.
 namespace Unminal.Core.ResourcesManager;
 
-#pragma warning disable CA1416
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;

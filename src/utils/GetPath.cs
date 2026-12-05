@@ -4,7 +4,7 @@
 namespace Unminal.Utils.GetPath;
 using System.Runtime.CompilerServices;
 
-[SupportedOSPlatform("windows")]
+
 public static class GetPath {
     public static string GetCorrectPath(string virtualPath, bool Logging = false, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) {
         if (string.IsNullOrWhiteSpace(virtualPath))

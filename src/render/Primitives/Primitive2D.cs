@@ -6,7 +6,7 @@ namespace Unminal.Render.Primitive._2D;
 
 using Unminal.Core.ResourcesManager;
 
-[SupportedOSPlatform("windows")]
+
 public abstract class Primitive2D : IDisposable {
     protected int VBO;
     protected int VAO;

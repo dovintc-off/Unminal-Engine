@@ -6,11 +6,11 @@ namespace Unminal.Core.Scripting.Utils;
 using System.Reflection;
 using Unminal.Core.Scripting.Lua;
 
-[SupportedOSPlatform("Windows")]
+
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public class ScriptAttribute : Attribute { }
 
-[SupportedOSPlatform("Windows")]
+
 public class ScriptingUtils {
     private static Script.Script? FindGameClass() {
         foreach (Type type in Assembly.GetExecutingAssembly().GetTypes()) {

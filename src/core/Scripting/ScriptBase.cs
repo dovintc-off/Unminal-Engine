@@ -5,7 +5,7 @@ namespace Unminal.Core.Scripting.Script;
 
 using Unminal.Core.PlayerCamera;
 
-[SupportedOSPlatform("windows")]
+
 public abstract class Script {
     public Camera? camera { get; set; }
     

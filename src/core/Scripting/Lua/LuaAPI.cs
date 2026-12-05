@@ -13,7 +13,7 @@ using Unminal.Core.Input;
 using NLua;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
-[SupportedOSPlatform("Windows")]
+
 public static class LuaAPI {
     public static Camera RegisterApi(Lua lua, Camera camera, LuaCommandRegistry commandRegistry) {
         // Lua Tables 

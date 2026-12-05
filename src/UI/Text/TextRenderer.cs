@@ -7,7 +7,7 @@ using Unminal.UI.TextRender.FontAtlas;
 using Unminal.Utils.Colors;
 using Unminal.Core.ResourcesManager;
 
-[SupportedOSPlatform("windows")]
+
 public class Text : IDisposable {
     private readonly Atlas? _fontAtlas;
 
