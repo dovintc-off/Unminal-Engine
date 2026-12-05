@@ -70,3 +70,6 @@ LaunchOptions.Run.CantFindPlatformAssembly=Cannot find trusted platform assembli
 LaunchOptions.Run.CompilationFailed=Compilation failed!
 LaunchOptions.CreateProject.Desc=<name> create new project
 LaunchOptions.CreateProject.Created=[#white]Project [#cyan][{0}][#white] is created!
+LibLoader.InvalidLibraryName=Invalid library name: {0}
+LibLoader.CantLoadLibrary=Cannot load library: {0}
+Native.Audio.FileSoundIsNull=Sound name cannot be null or whitespace: {0}

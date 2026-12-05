@@ -13,10 +13,7 @@ using Unminal.UI.TextRender.TextRenderer;
 using Unminal.Utils.Colors;
 using Unminal.Core.ResourcesManager;
 using Unminal.Core.Input;
-using System.Text;
-using System.Runtime.InteropServices;
 
-[SupportedOSPlatform("windows")]
 public class Main : GameWindow {
     private readonly Script _userGame;
     private float mouseWhellDelta;
@@ -435,36 +432,5 @@ public class Main : GameWindow {
             GL.DeleteQueries(GpuQueryCount, _gpuTimeQueries);
         if (_gpuPrimitiveQueriesSupported)
             GL.DeleteQueries(GpuQueryCount, _gpuPrimitiveQueries);
-    }
-}
-
-public static class Audio {
-    [DllImport(
-        "./unm_audio.dll",
-        EntryPoint = "new_sound",
-        CallingConvention = CallingConvention.Cdecl
-    )]
-    private static extern void _new_sound(
-        nint name,
-        byte format
-    );
-
-    [DllImport(
-        "./unm_audio.dll",
-        EntryPoint = "get_devices",
-        CallingConvention = CallingConvention.Cdecl
-        )]
-    private static extern void _get_devices();
-    public static void get_devices() {
-        _get_devices();
-    }
-
-    public static void new_sound(string name, byte format) {
-        byte[] utf8WithNull = Encoding.UTF8.GetBytes(name + '\0');
-        unsafe {
-            fixed (byte* ptr = utf8WithNull) {
-                _new_sound((nint)ptr, format);       
-            }
-        }
     }
 }
