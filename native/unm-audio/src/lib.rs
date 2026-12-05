@@ -1,47 +1,22 @@
 use cpal::traits::{HostTrait, DeviceTrait};
 use std::ffi::{c_char, CStr};
 use std::slice;
+mod decode;
+mod state;
 
-mod state {
-    use std::collections::HashMap;
-    use parking_lot::Mutex;
-    use std::sync::LazyLock;
+pub fn convert_to_string(name: *const c_char) -> String {
+    let c_str = unsafe { CStr::from_ptr(name) };
 
-    static ACTUAL_DEVICE: Mutex<Option<cpal::Device>> = Mutex::new(None);
-    static DEVICES: Mutex<Vec<cpal::Device>> = Mutex::new(Vec::new());
-    static SOUNDS: LazyLock<Mutex<HashMap<String, (Vec<u8>, u8)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+    let Ok(name) = c_str.to_str() else {
+        println!("Invalid UTF-8 in name");
+        return format!(" ");
+    };
 
-    pub fn set_actual_device(device: cpal::Device) {
-        *ACTUAL_DEVICE.lock() = Some(device)
-    }
-
-    pub fn set_devices(devices: Vec<cpal::Device>) {
-        *DEVICES.lock() = devices;
-    }
-
-    pub fn get_device() -> Option<cpal::Device> {
-        ACTUAL_DEVICE.lock().clone()
-    }
-
-    pub fn get_devices() -> Vec<cpal::Device> {
-        DEVICES.lock().clone()
-    }
-
-    pub fn is_inited() -> bool {
-        ACTUAL_DEVICE.lock().is_some()
-    }
-
-    pub fn add_sound(name: String, data: Vec<u8>, format: u8) {
-        SOUNDS.lock().insert(name, (data, format));
-    }
-
-    pub fn get_sound(name: &str) -> Option<(Vec<u8>, u8)> {
-        SOUNDS.lock().get(name).cloned()
-    }
+    name.to_string()
 }
 
 #[unsafe(no_mangle)]         
-pub extern "C" fn new_sound(name: *const c_char, format: u8, data: *const u8, len: usize) {
+pub extern "C" fn new_sound(name: *const c_char, data: *const u8, len: usize) {
     if name.is_null() {
         println!("Name is null");
         return;
@@ -52,22 +27,21 @@ pub extern "C" fn new_sound(name: *const c_char, format: u8, data: *const u8, le
         return;
     }
 
-    let c_str = unsafe { CStr::from_ptr(name) };
+    let name = convert_to_string(name);
 
-    let Ok(name) = c_str.to_str() else {
-        println!("Invalid UTF-8 in name");
-        return;
-    };
+    let bytes = unsafe { slice::from_raw_parts(data, len) }.to_vec();
 
-    let bytes: &[u8] = unsafe {slice::from_raw_parts(data, len)};
-    let bytes = bytes.to_vec();
 
-    state::add_sound(name.to_owned(), bytes, format);
+    match decode::decode_audio(bytes) {
+        Ok(decoded) => state::add_sound(name.to_owned(), decoded),
+        Err(err) => println!("Decode error: {err}"),
+    }
 }
 
 #[unsafe(no_mangle)]
+#[allow(dead_code)]
 pub extern "C" fn play(name: *const c_char, time_start: u16) {
-
+    
 }
 
 #[unsafe(no_mangle)]
