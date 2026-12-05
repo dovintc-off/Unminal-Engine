@@ -8,4 +8,5 @@ crate-type = ["cdylib"]
 
 [dependencies]
 cpal = "0.16"
+parking_lot = "0.13.0"
 symphonia = { version = "0.5", features = ["all"] }

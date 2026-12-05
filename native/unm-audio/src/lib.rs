@@ -3,47 +3,40 @@ use std::ffi::{c_char, CStr};
 use std::slice;
 
 mod state {
-    use std::{collections::HashMap, sync::{Mutex, OnceLock}};
+    use std::collections::HashMap;
+    use parking_lot::Mutex;
+    use std::sync::LazyLock;
 
     static ACTUAL_DEVICE: Mutex<Option<cpal::Device>> = Mutex::new(None);
     static DEVICES: Mutex<Vec<cpal::Device>> = Mutex::new(Vec::new());
-    static SOUNDS: OnceLock<Mutex<HashMap<String, (Vec<u8>, u8)>>> = OnceLock::new();
+    static SOUNDS: LazyLock<Mutex<HashMap<String, (Vec<u8>, u8)>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
-    pub fn set_device(device: cpal::Device) {
-        *ACTUAL_DEVICE.lock().unwrap() = Some(device)
+    pub fn set_actual_device(device: cpal::Device) {
+        *ACTUAL_DEVICE.lock() = Some(device)
+    }
+
+    pub fn set_devices(devices: Vec<cpal::Device>) {
+        *DEVICES.lock() = devices;
     }
 
     pub fn get_device() -> Option<cpal::Device> {
-        ACTUAL_DEVICE.lock().unwrap().clone()
+        ACTUAL_DEVICE.lock().clone()
     }
 
     pub fn get_devices() -> Vec<cpal::Device> {
-        DEVICES.lock().unwrap().clone()
+        DEVICES.lock().clone()
     }
 
     pub fn is_inited() -> bool {
-        ACTUAL_DEVICE.lock().unwrap().is_some()
-    }
-
-    pub fn add_device(device: cpal::Device) {
-        if let  Ok(mut devices) = DEVICES.lock() {
-            devices.push(device);
-        }
+        ACTUAL_DEVICE.lock().is_some()
     }
 
     pub fn add_sound(name: String, data: Vec<u8>, format: u8) {
-        let mutex = SOUNDS.get_or_init(|| Mutex::new(HashMap::new()));
-
-        if let Ok(mut map) = mutex.lock() {
-            map.insert(name, (data, format));
-        }
+        SOUNDS.lock().insert(name, (data, format));
     }
 
     pub fn get_sound(name: &str) -> Option<(Vec<u8>, u8)> {
-        let mutex = SOUNDS.get()?;
-        let map = mutex.lock().ok()?;
-
-        map.get(name).cloned()
+        SOUNDS.lock().get(name).cloned()
     }
 }
 
@@ -92,25 +85,23 @@ pub extern "C" fn init(name: *const c_char) -> bool {
     };
 
     for device in state::get_devices() {
-        if device.name().unwrap() == name {
-            state::set_device(device);
-            break;
+        if let Ok(device_name) = device.name() && device_name == name {
+            state::set_actual_device(device);
+            break
         }
     }
 
-    if state::is_inited() {
-        return true
-    } else {
-        return false
-    }
+    state::is_inited()
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn get_devices() {
     let host = cpal::default_host();
-    let devices = host.output_devices().unwrap();
+    
+    let Ok(devices) = host.output_devices() else {
+        println!("Failed to get devices");
+        return;
+    };
 
-    for device in devices {
-        state::add_device(device);
-    }
+    state::set_devices(devices.collect());
 }
