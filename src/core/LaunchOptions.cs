@@ -101,33 +101,89 @@ public class Run : LaunchOptionBase {
     }
 
     private static Assembly Compile(string path) {
-        // Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] BaseDirectory: {AppContext.BaseDirectory}");
-        // Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] TPA: {AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "NULL"}");
-        // Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] Engine assembly: '{typeof(Script).Assembly.FullName}'");
-        // Log.Create(Log.LogType.DEBUG, $"[RUNER CODE] Dynamic code supported: {System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported}");
+        string projectDirectory = Path.GetDirectoryName(
+            Path.GetFullPath(path)
+        )!;
 
-        string source = File.ReadAllText(path);
-        SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);
+        // 1. Collect all source files
+        string[] sourceFiles = Directory.GetFiles(
+            projectDirectory,
+            "*.cs",
+            SearchOption.AllDirectories
+        );
 
+        var syntaxTrees = sourceFiles
+            .Select(file => CSharpSyntaxTree.ParseText(
+                File.ReadAllText(file),
+                new CSharpParseOptions(LanguageVersion.Latest),
+                file
+            ))
+            .ToList();
+
+        // 2. Collect platform assemblies
         string? trustedAssemblies = AppContext.GetData(
             "TRUSTED_PLATFORM_ASSEMBLIES"
         ) as string;
 
         if (string.IsNullOrWhiteSpace(trustedAssemblies))
-            throw new Exception(LM.Get("LaunchOptions.Run.CantFindPlatformAssembly"));
+            throw new Exception(
+                "Cannot find platform assemblies."
+            );
 
-        var references = trustedAssemblies
-            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+        var referencePaths = new HashSet<string>(
+            trustedAssemblies.Split(
+                Path.PathSeparator,
+                StringSplitOptions.RemoveEmptyEntries
+            ),
+            StringComparer.OrdinalIgnoreCase
+        );
+
+        // 3. Add loaded assemblies (Unminal, OpenTK, MonoGame, etc.)
+        foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies()) {
+            if (assembly.IsDynamic)
+                continue;
+
+            string? location;
+
+            try { location = assembly.Location; }
+            catch { continue; }
+
+            if (!string.IsNullOrWhiteSpace(location) &&
+                File.Exists(location)) {
+                referencePaths.Add(location);
+            }
+        }
+
+        // 4. Add project-local libraries
+        string libsDirectory = Path.Combine(
+            projectDirectory,
+            "libs"
+        );
+
+        if (Directory.Exists(libsDirectory)) {
+            foreach (string dll in Directory.GetFiles(
+                libsDirectory,
+                "*.dll",
+                SearchOption.AllDirectories
+            )) {
+                referencePaths.Add(dll);
+            }
+        }
+
+        // 5. Create MetadataReferences
+        var references = referencePaths
             .Where(File.Exists)
-            .Select(p => MetadataReference.CreateFromFile(p))
+            .Select(path => MetadataReference.CreateFromFile(path))
             .ToList();
 
+        // 6. Compile
         var compilation = CSharpCompilation.Create(
-            "UserGame",
-            new[] { syntaxTree },
+            $"UserGame_{Guid.NewGuid():N}",
+            syntaxTrees,
             references,
             new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary
+                OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable
             )
         );
 
@@ -135,12 +191,20 @@ public class Run : LaunchOptionBase {
 
         var result = compilation.Emit(stream);
 
+        // 7. Diagnostics
         if (!result.Success) {
-            foreach (var diagnostic in result.Diagnostics)
-                Console.WriteLine(diagnostic);
+            foreach (var diagnostic in result.Diagnostics
+                .Where(d => d.Severity >= DiagnosticSeverity.Warning)) {
 
-            throw new Exception(LM.Get("LaunchOptions.Run.CompilationFailed"));
+                Console.WriteLine(diagnostic.ToString());
+            }
+
+            throw new Exception(
+                LM.Get("LaunchOptions.Run.CompilationFailed")
+            );
         }
+
+        stream.Position = 0;
 
         return Assembly.Load(stream.ToArray());
     }
