@@ -24,6 +24,7 @@ public static class Input {
     public static bool GetMouseButtonDown(MouseButton button) => mouse!.IsButtonDown(button) && !prevMouse!.IsButtonDown(button);
     public static bool GetMouseButtonUp(MouseButton button) => !mouse!.IsButtonDown(button) && prevMouse!.IsButtonDown(button);
     public static Vector2 GetMousePosition() => mouse!.Position;
+    public static float GetMouseScrollDelta() => mouse?.ScrollDelta.Y ?? 0f;
 
     [Obsolete("Don't use it. This may break the Input API abstraction. (only in extreme cases)", false)]
     public static MouseState GetRawMouseState() => mouse!;
