@@ -41,4 +41,4 @@ dotnet run -c Release
 # License
 This project is licensed under the **GNU Affero General Public License v3.0** - see the [LICENSE](LICENSE) file for details.
 
-*Some parts of the code may have been written with the assistance of AI\**
+*Most of the OpenGL 3D graphics code was written with AI assistance. All remaining code was written manually. A graphics system overhaul is planned for the future\**
