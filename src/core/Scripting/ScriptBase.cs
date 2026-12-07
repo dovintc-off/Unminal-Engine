@@ -4,6 +4,7 @@
 namespace Unminal.Core.Scripting.Script;
 
 using Unminal.Core.PlayerCamera;
+using Unminal.Graphics;
 
 public abstract class Script {
     private GameWindow? Window => Engine.CurrentWindow;
@@ -95,5 +96,6 @@ public class WindowSettings {
     public bool IsVsync {get; set;} = true;
     public Vector2i Location {get; set;} = new Vector2i(0, 0);
     public int UpdateFrequency {get; set;} = 60;
+    public GraphicsType Graphics {get; set;} = GraphicsType.OpenGL;
     public static WindowSettings Default => new WindowSettings();
 }

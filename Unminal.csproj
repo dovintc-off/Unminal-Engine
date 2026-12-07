@@ -19,6 +19,7 @@
     <PackageReference Include="StbImageSharp" Version="2.30.15" />
     <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.10" />
     <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
+    <PackageReference Include="Vortice.Vulkan" Version="3.4.0" />
     <PackageReference Include="YamlDotNet" Version="18.1.0" /> 
   </ItemGroup>
 
@@ -33,16 +34,14 @@
   </ItemGroup>
 
   <Target Name="Build DLL windows-x86_64" BeforeTargets="BeforeBuild">
-    <MakeDir Directories="Assets/dlls/win-x86_64"/>
-    <Exec Command="cargo build --release --target x86_64-pc-windows-msvc"/>
-    <Copy SourceFiles="target\x86_64-pc-windows-msvc\release\unm_audio.dll" 
-          DestinationFolder="Assets/dlls/win-x86_64/"/>
+    <MakeDir Directories="Assets/dlls/win-x86_64" />
+    <Exec Command="cargo build --release --target x86_64-pc-windows-msvc" />
+    <Copy SourceFiles="target\x86_64-pc-windows-msvc\release\unm_audio.dll" DestinationFolder="Assets/dlls/win-x86_64/" />
   </Target>
 
   <Target Name="Build DLL windows-x32" BeforeTargets="BeforeBuild">
-    <MakeDir Directories="Assets/dlls/win-x32"/>
-    <Exec Command="cargo build --release --target i686-pc-windows-msvc"/>
-    <Copy SourceFiles="target\i686-pc-windows-msvc\release\unm_audio.dll" 
-          DestinationFolder="Assets/dlls/win-x32/"/>
+    <MakeDir Directories="Assets/dlls/win-x32" />
+    <Exec Command="cargo build --release --target i686-pc-windows-msvc" />
+    <Copy SourceFiles="target\i686-pc-windows-msvc\release\unm_audio.dll" DestinationFolder="Assets/dlls/win-x32/" />
   </Target>
 </Project>
