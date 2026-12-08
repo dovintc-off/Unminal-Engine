@@ -1,3 +1,4 @@
+// lib.rs
 use cpal::traits::{HostTrait, DeviceTrait};
 use std::ffi::{c_char, CStr};
 use std::slice;
@@ -31,8 +32,11 @@ pub extern "C" fn new_sound(name: *const c_char, data: *const u8, len: usize) {
 
     let bytes = unsafe { slice::from_raw_parts(data, len) }.to_vec();
 
+    let target_channels = state::get_target_channels();
+    let target_rate = state::get_target_sample_rate();
 
-    match decode::decode_audio(bytes) {
+
+    match decode::decode_audio(bytes, target_channels, target_rate) {
         Ok(decoded) => state::add_sound(name.to_owned(), decoded),
         Err(err) => println!("Decode error: {err}"),
     }
