@@ -4,17 +4,19 @@ using Unminal.Graphics.Abstractions;
 using Unminal.Graphics.Backends.OpenGL;
 
 public static class Graphics {
-    public static IGraphicsDevice Device {get; private set;} = null!;
+    private static IGraphicsDevice? _device;
+    public static IGraphicsDevice Device => _device
+        ?? throw new InvalidOperationException("Graphics has not been initialized.");
 
     public static GraphicsType Type {get; private set;}
 
     private static bool _initialized;
 
-    public static void Initialize(GraphicsType type) {
+    public static void Initialize(GraphicsType type, GraphicsDeviceCreateInfo? info = null) {
         if (_initialized)
             throw new InvalidOperationException("Graphics is already initialized.");
 
-        Device = type switch {
+        _device = type switch {
             GraphicsType.OpenGL => new GLGraphicsDevice(),
 
             GraphicsType.Vulkan => throw new NotSupportedException("Vulkan backend is not implemented yet."),
@@ -24,17 +26,14 @@ public static class Graphics {
 
         Type = type;
 
-        Device.Initialize();
+        _device.Initialize(info ?? new GraphicsDeviceCreateInfo(1, 1));
         _initialized = true;
     }
 
     public static void Shutdown() {
-        if (!_initialized)
-            return;
-
-        Device.Dispose();
-
-        Device = null!;
+        if (!_initialized) return;
+        _device?.Dispose();
+        _device = null;
         _initialized = false;
     }
 }
