@@ -6,7 +6,6 @@
 global using OpenTK.Windowing.GraphicsLibraryFramework;
 global using OpenTK.Mathematics;
 global using OpenTK.Graphics.OpenGL4;
-global using OpenTK.Windowing.Desktop;
 global using OpenTK.Windowing.Common;
 global using PixelFormat = OpenTK.Graphics.OpenGL4.PixelFormat;
 

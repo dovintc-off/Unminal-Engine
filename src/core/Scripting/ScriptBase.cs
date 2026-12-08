@@ -7,7 +7,7 @@ using Unminal.Core.PlayerCamera;
 using Unminal.Graphics;
 
 public abstract class Script {
-    private GameWindow? Window => Engine.CurrentWindow;
+    private Main.Main? Window => Engine.CurrentWindow;
     public string Name {get; protected set {
         field = value; 
         if (Window == null) return;
