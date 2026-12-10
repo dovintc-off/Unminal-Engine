@@ -6,7 +6,7 @@ namespace Unminal.Core.State;
 using System.Diagnostics;
 
 using Unminal.Core.PlayerCamera;
-using Unminal.Render.Light;
+using Unminal.Graphics.Light;
 using Unminal.Utils.ConfigManager;
 using Unminal.Core.Input.Mouse.VisualState;
 

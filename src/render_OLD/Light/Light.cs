@@ -3,7 +3,7 @@
 // See LICENSE file for details.
 using System.Runtime.InteropServices;
 
-namespace Unminal.Render.Light;
+namespace Unminal.Graphics.Light;
 
 /// <summary>
 /// Represents a single light source data structure for GPU transfer.

@@ -1,7 +1,7 @@
 // Unminal Engine - Copyright (C) 2026 Dov1ntc
 // Licensed under GNU AGPLv3 with No-Misattribution Addendum
 // See LICENSE file for details.
-namespace Unminal.Render.Light;
+namespace Unminal.Graphics.Light;
 
 using System.Runtime.InteropServices;
 

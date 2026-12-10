@@ -7,10 +7,8 @@ namespace Unminal.Render.Billboards;
 
 using Unminal.Core.State;
 using Unminal.Render.Texture;
-using Unminal.Render.MeshProgram;
-using Unminal.Render.ShaderProgram;
-using Unminal.Core.ResourcesManager;
-
+using Unminal.Graphics.MeshProgram;
+using Unminal.Graphics.ShaderProgram;
 
 public class Billboard {
     private static Shader? _sharedShader;
