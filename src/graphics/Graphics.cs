@@ -41,3 +41,7 @@ public static class Graphics {
         _initialized = false;
     }
 }
+
+public enum VSyncType {
+    on, off, adaptive
+}

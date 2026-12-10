@@ -5,6 +5,7 @@ namespace Unminal.Graphics.Abstractions;
 
 public interface IGraphicsDevice : IDisposable {
     GraphicsCapabilities Capabilities {get;}
+    VSyncType vSync {get;}
     void Initialize(GraphicsDeviceCreateInfo info);
 
     // Frame lifecycle
@@ -13,6 +14,7 @@ public interface IGraphicsDevice : IDisposable {
     void SetClearColor(float r, float g, float b, float a = 1f);
     void Resize(int width, int height);
     void WaitIdle();
+    void SetVSync(VSyncType type );
 
     IGraphicsCommandList CreateCommandList();
     IGraphicsShader CreateShader(Stream vertexShader, Stream fragmentShader);
@@ -25,4 +27,5 @@ public interface IGraphicsDevice : IDisposable {
     // Resources
     IGraphicsBuffer CreateBuffer(in GraphicsBufferDescription description);
     IGraphicsTexture CreateTexture(in GraphicsTextureDescription description);
+
 }

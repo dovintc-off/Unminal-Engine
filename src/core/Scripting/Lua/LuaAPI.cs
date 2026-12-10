@@ -4,8 +4,8 @@
 namespace Unminal.Core.Scripting.Lua.API;
 
 using Unminal.Core.PlayerCamera;
-using Unminal.Render.Light;
-using Unminal.Render.Objects;
+using Unminal.Graphics.Light;
+using Unminal.Graphics.Objects;
 using Unminal.UI.ButtonObject;
 using Unminal.UI.Factory;
 using Unminal.Core.Scripting.Lua.WraperStates;

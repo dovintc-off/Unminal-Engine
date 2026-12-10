@@ -17,11 +17,16 @@ public unsafe sealed class Main : IDisposable {
     private bool _running;
     private bool _disposed;
     private double _startTime;
+    private int _targetFPS;
     private int _framebufferWidth;
     private int _framebufferHeight;
     private string _title = "Unminal Engine";
     private bool _visible;
     private GameObject? _cube;
+    private VSyncType _vSync = VSyncType.off;
+    private double FixedStep = 1.0 / 60.0;
+    private double lastTime = GLFW.GetTime();
+    private double accumulator = 0.0;
 
     public nint NativeWindow => (nint)_window;
     public string Title {
@@ -68,11 +73,12 @@ public unsafe sealed class Main : IDisposable {
             _visible = value; }
     }
 
-    public VSyncMode VSync {
-        get => VSyncMode.On;
+    public VSyncType VSync {
+        get => _vSync;
         set {
+            _vSync = value;
             if (_window != null)
-                GLFW.SwapInterval(value == VSyncMode.On ? 1 : 0);
+                Graphics.Device.SetVSync(value);
         }
     }
 
@@ -83,10 +89,68 @@ public unsafe sealed class Main : IDisposable {
     }
 
     // Compatibility constructor
-    public Main(Script script) 
-        : this(GraphicsType.OpenGL) {
-
+    public Main(Script script) : this(GraphicsType.OpenGL) {
         _pendingScript = script;   
+    }
+
+    public void OnLoad() {
+        ConfigureWindowHints();
+        _window = GLFW.CreateWindow(1280, 720, Title, null, null);
+
+        if (_window == null) throw new InvalidOperationException("GLFW window creation failed.");
+
+        if (_graphicsType == GraphicsType.OpenGL) {
+            // Cretae window
+            GLFW.MakeContextCurrent(_window);
+            GL.LoadBindings(new GLFWBindingsContext());
+        }
+
+        GLFW.GetFramebufferSize(_window, out _framebufferWidth, out _framebufferHeight);
+        Graphics.Initialize(_graphicsType, new GraphicsDeviceCreateInfo(
+            _framebufferWidth, _framebufferHeight, Engine.DebugMode, (nint)_window));
+
+        CreateCubeTestObject();
+        ApplyAspectCorrectViewport(_framebufferWidth, _framebufferHeight);
+
+        VSync = VSyncType.on;
+        IsVisible = true;
+        _running = true;
+        _startTime = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
+        RunLoop();   
+    }
+
+    public void OnUnload() {
+        _running = false;
+        if (_cube != null && _graphicsType == GraphicsType.Vulkan)
+            Graphics.Device.WaitIdle();
+        _cube?.Dispose();
+        _cube = null;
+        Graphics.Shutdown();
+        
+        if (_window != null) {
+            GLFW.DestroyWindow(_window);
+            _window = null;
+        }
+
+        GLFW.Terminate();   
+    }
+
+    public void Update(double dt) {
+        _cube?.Rotate(45f, "y");
+        _cube?.Rotate(45f, "x");
+    }
+
+    public void Draw(double dt, double alpha) {
+        double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+        float t = (float)(now - _startTime);
+        Engine.DeltaTime = (float)dt;
+        Graphics.Device.SetClearColor(MathF.Sin(t) * 0.25f + 0.25f, 0.15f, 0.35f, 1f);
+
+        Graphics.Device.BeginFrame();
+        _cube?.Draw();
+        Graphics.Device.EndFrame();
+        if (_graphicsType == GraphicsType.OpenGL) GLFW.SwapBuffers(_window);
     }
 
     public void Run() {
@@ -95,44 +159,9 @@ public unsafe sealed class Main : IDisposable {
             throw new InvalidOperationException("GLFW initialization failed.");
         
         try {
-            ConfigureWindowHints();
-            _window = GLFW.CreateWindow(1280, 720, Title, null, null);
-
-            if (_window == null) throw new InvalidOperationException("GLFW window creation failed.");
-
-            if (_graphicsType == GraphicsType.OpenGL) {
-                // Cretae window
-                GLFW.MakeContextCurrent(_window);
-                GL.LoadBindings(new GLFWBindingsContext());
-            }
-
-            GLFW.GetFramebufferSize(_window, out _framebufferWidth, out _framebufferHeight);
-            Graphics.Initialize(_graphicsType, new GraphicsDeviceCreateInfo(
-                _framebufferWidth, _framebufferHeight, Engine.DebugMode, (nint)_window));
-
-            CreateCubeTestObject();
-            ApplyAspectCorrectViewport(_framebufferWidth, _framebufferHeight);
-
-            VSync = VSyncMode.On;
-            IsVisible = true;
-            _running = true;
-            _startTime = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
-
-            RunLoop();
+            OnLoad();
         } finally {
-            _running = false;
-            if (_cube != null && _graphicsType == GraphicsType.Vulkan)
-                Graphics.Device.WaitIdle();
-            _cube?.Dispose();
-            _cube = null;
-            Graphics.Shutdown();
-            
-            if (_window != null) {
-                GLFW.DestroyWindow(_window);
-                _window = null;
-            }
-
-            GLFW.Terminate();
+            OnUnload();
         }
     }
 
@@ -151,6 +180,21 @@ public unsafe sealed class Main : IDisposable {
 
     private void RunLoop() {
         while (_running && !GLFW.WindowShouldClose(_window)) {
+            double curTime = GLFW.GetTime();
+            double deltat = curTime - lastTime;
+
+            if (deltat > 0.25) deltat = 0.25f;
+
+            accumulator += deltat;
+
+            while (accumulator >= FixedStep) {
+                Update(FixedStep);
+                accumulator -= FixedStep;
+            }
+
+            double alpha = accumulator / FixedStep;
+            Draw(FixedStep, alpha);
+
             GLFW.PollEvents();
             GLFW.GetFramebufferSize(_window, out int width, out int height);
 
@@ -161,18 +205,6 @@ public unsafe sealed class Main : IDisposable {
                 Graphics.Device.Resize(width, height);
                 ApplyAspectCorrectViewport(width, height);
             }
-
-            double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
-            float t = (float)(now - _startTime);
-            Engine.DeltaTime = 1f / Math.Max(1, UpdateFrequency);
-            Graphics.Device.SetClearColor(MathF.Sin(t) * 0.25f + 0.25f, 0.15f, 0.35f, 1f);
-
-            Graphics.Device.BeginFrame();
-            _cube?.Rotate(45f, "y");
-            _cube?.Rotate(45f, "x");
-            _cube?.Draw();
-            Graphics.Device.EndFrame();
-            if (_graphicsType == GraphicsType.OpenGL) GLFW.SwapBuffers(_window);
         }
     }
 

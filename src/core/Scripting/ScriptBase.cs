@@ -40,13 +40,15 @@ public abstract class Script {
         if (Window == null) return;
         Window.Location = value;
     }}
-    public bool IsVsync {get; protected set {
+    public VSyncType IsVsync {get; protected set {
         field = value;
         if (Window == null) return;
-        if (value) {
-            Window.VSync = VSyncMode.On;   
+        if (value == VSyncType.on) {
+            Window.VSync = VSyncType.on;   
+        } else if (value == VSyncType.adaptive) {
+            Window.VSync = VSyncType.adaptive;
         } else {
-            Window.VSync = VSyncMode.Off;
+            Window.VSync = VSyncType.off;
         }
     }}
     public int UpdateFrequency {get; protected set {
@@ -93,7 +95,7 @@ public class WindowSettings {
     public int Width {get; set;} = 1200;
     public int Height {get; set;} = 700;
     public bool IsVisible {get; set;} = true;
-    public bool IsVsync {get; set;} = true;
+    public VSyncType IsVsync {get; set;} = VSyncType.off;
     public Vector2i Location {get; set;} = new Vector2i(0, 0);
     public int UpdateFrequency {get; set;} = 60;
     public GraphicsType Graphics {get; set;} = GraphicsType.OpenGL;

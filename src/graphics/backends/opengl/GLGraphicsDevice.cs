@@ -6,6 +6,7 @@ namespace Unminal.Graphics.Backends.OpenGL;
 using Unminal.Graphics.Abstractions;
 
 public sealed class GLGraphicsDevice : IGraphicsDevice {
+    public VSyncType vSync {get; private set;} = VSyncType.off;
     private bool _initialized;
     private bool _disposed;
     private int _width;
@@ -65,6 +66,18 @@ public sealed class GLGraphicsDevice : IGraphicsDevice {
     }
 
     public void WaitIdle() { EnsureReady(); }
+
+    public void SetVSync(VSyncType type){
+        bool _isAdaptiveVSyncSupported = GLFW.ExtensionSupported("WGL_EXT_swap_control_tear") || GLFW.ExtensionSupported("GLX_EXT_swap_control_tear");
+        if (_isAdaptiveVSyncSupported) {
+            int interval = type switch {
+                VSyncType.on => 1,
+                VSyncType.adaptive => -1,
+                _ => 0
+            };
+            GLFW.SwapInterval(interval);
+        }
+    }
 
     public IGraphicsCommandList CreateCommandList() {
         EnsureReady();
