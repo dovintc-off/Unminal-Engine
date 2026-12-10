@@ -3,8 +3,12 @@
 namespace Unminal.Main;
 
 using System.Diagnostics;
+using Unminal.Core.ObjLoader;
 using Unminal.Core.Scripting.Script;
 using Unminal.Graphics;
+using Unminal.Graphics.MeshProgram;
+using Unminal.Graphics.Objects;
+using Unminal.Graphics.ShaderProgram;
 
 public unsafe sealed class Main : IDisposable {
     private readonly GraphicsType _graphicsType;
@@ -17,6 +21,7 @@ public unsafe sealed class Main : IDisposable {
     private int _framebufferHeight;
     private string _title = "Unminal Engine";
     private bool _visible;
+    private GameObject? _cube;
 
     public nint NativeWindow => (nint)_window;
     public string Title {
@@ -105,6 +110,9 @@ public unsafe sealed class Main : IDisposable {
             Graphics.Initialize(_graphicsType, new GraphicsDeviceCreateInfo(
                 _framebufferWidth, _framebufferHeight, Engine.DebugMode, (nint)_window));
 
+            CreateCubeTestObject();
+            ApplyAspectCorrectViewport(_framebufferWidth, _framebufferHeight);
+
             VSync = VSyncMode.On;
             IsVisible = true;
             _running = true;
@@ -113,6 +121,10 @@ public unsafe sealed class Main : IDisposable {
             RunLoop();
         } finally {
             _running = false;
+            if (_cube != null && _graphicsType == GraphicsType.Vulkan)
+                Graphics.Device.WaitIdle();
+            _cube?.Dispose();
+            _cube = null;
             Graphics.Shutdown();
             
             if (_window != null) {
@@ -143,21 +155,47 @@ public unsafe sealed class Main : IDisposable {
             GLFW.GetFramebufferSize(_window, out int width, out int height);
 
             if (width <= 0 || height <= 0) continue;
-            _framebufferWidth = width; _framebufferHeight = height;
-
-            if (_graphicsType == GraphicsType.OpenGL) {
-                GL.Viewport(0, 0, width, height);
-
-                double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
-                float t = (float)(now - _startTime);
-
-                GL.ClearColor(MathF.Sin(t) * 0.25f + 0.25f, 0.15f, 0.35f, 1f);
+            if (width != _framebufferWidth || height != _framebufferHeight) {
+                _framebufferWidth = width;
+                _framebufferHeight = height;
+                Graphics.Device.Resize(width, height);
+                ApplyAspectCorrectViewport(width, height);
             }
 
+            double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+            float t = (float)(now - _startTime);
+            Engine.DeltaTime = 1f / Math.Max(1, UpdateFrequency);
+            Graphics.Device.SetClearColor(MathF.Sin(t) * 0.25f + 0.25f, 0.15f, 0.35f, 1f);
+
             Graphics.Device.BeginFrame();
+            _cube?.Rotate(45f, "y");
+            _cube?.Rotate(45f, "x");
+            _cube?.Draw();
             Graphics.Device.EndFrame();
             if (_graphicsType == GraphicsType.OpenGL) GLFW.SwapBuffers(_window);
         }
+    }
+
+    private void CreateCubeTestObject() {
+        const string cubePath = @"C:\src\cs\Unminal-Engine\dev\cube.obj";
+
+        using FileStream cubeStream = File.OpenRead(cubePath);
+        ObjModel model = ObjLoader.Load(cubeStream);
+        Mesh mesh = new(model.Vertices, model.Indices, [3, 3]);
+
+        string shaderPrefix = _graphicsType == GraphicsType.Vulkan ? "vk-main" : "gl-main";
+        string shaderDirectory = @"C:\src\cs\Unminal-Engine\Assets\shaders";
+        using FileStream vertexStream = File.OpenRead(Path.Combine(shaderDirectory, $"{shaderPrefix}.vert"));
+        using FileStream fragmentStream = File.OpenRead(Path.Combine(shaderDirectory, $"{shaderPrefix}.frag"));
+        Shader shader = new(vertexStream, fragmentStream);
+        _cube = new GameObject(mesh, shader);
+        _cube.ApplyTransformToMesh = true;
+    }
+
+    private void ApplyAspectCorrectViewport(int width, int height) {
+        if (_graphicsType != GraphicsType.OpenGL || width <= 0 || height <= 0) return;
+        int size = Math.Min(width, height);
+        GL.Viewport((width - size) / 2, (height - size) / 2, size, size);
     }
 
     // In feature

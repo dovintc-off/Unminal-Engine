@@ -12,7 +12,6 @@ global using PixelFormat = OpenTK.Graphics.OpenGL4.PixelFormat;
 // System Basic
 global using System.Drawing;
 global using System.Drawing.Imaging;
-global using System.Runtime.Versioning;
 global using System.Globalization;
 
 // Unminal Basic
