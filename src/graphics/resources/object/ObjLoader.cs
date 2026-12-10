@@ -2,9 +2,7 @@
 // Licensed under GNU AGPLv3 with No-Misattribution Addendum
 // See LICENSE file for details.
 // ObjLoader.cs
-using System.Globalization;
-using System.Runtime.Versioning;
-using OpenTK.Mathematics;
+using System.Text;
 
 namespace Unminal.Core.ObjLoader;
 public class ObjModel {
@@ -15,18 +13,21 @@ public class ObjModel {
 
 public static class ObjLoader {
     public static ObjModel Load(string path) {
+        using FileStream stream = File.OpenRead(path);
+        return Load(stream);
+    }
+
+    public static ObjModel Load(Stream stream) {
+        ArgumentNullException.ThrowIfNull(stream);
+
         var rawPositions = new List<Vector3>();
         var rawNormals = new List<Vector3>();
 
         var finalVertices = new List<float>();
         var indices = new List<uint>();
         var vertexCache = new Dictionary<(int posIdx, int normIdx), uint>();
-        List<string> lines = new List<string>();
-        try {
-            lines = File.ReadAllLines(path).ToList();
-        } catch {
-            Log.Create(Log.LogType.ERROR, $"Cant load object from file: {path}");
-        }
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        List<string> lines = reader.ReadToEnd().Split('\n').ToList();
 
         foreach (string line in lines) {
             if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#"))
