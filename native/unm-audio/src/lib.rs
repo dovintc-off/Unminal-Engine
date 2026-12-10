@@ -1,3 +1,4 @@
+// lib.rs
 use cpal::traits::{HostTrait, DeviceTrait};
 use std::ffi::{c_char, CStr};
 use std::slice;
@@ -9,7 +10,7 @@ pub fn convert_to_string(name: *const c_char) -> String {
 
     let Ok(name) = c_str.to_str() else {
         println!("Invalid UTF-8 in name");
-        return format!(" ");
+        return String::new();
     };
 
     name.to_string()
@@ -29,10 +30,17 @@ pub extern "C" fn new_sound(name: *const c_char, data: *const u8, len: usize) {
 
     let name = convert_to_string(name);
 
+    if name.is_empty() {
+        return;
+    }
+
     let bytes = unsafe { slice::from_raw_parts(data, len) }.to_vec();
 
+    let target_channels = state::get_target_channels();
+    let target_rate = state::get_target_sample_rate();
 
-    match decode::decode_audio(bytes) {
+
+    match decode::decode_audio(bytes, target_channels, target_rate) {
         Ok(decoded) => state::add_sound(name.to_owned(), decoded),
         Err(err) => println!("Decode error: {err}"),
     }
@@ -41,7 +49,8 @@ pub extern "C" fn new_sound(name: *const c_char, data: *const u8, len: usize) {
 #[unsafe(no_mangle)]
 #[allow(dead_code)]
 pub extern "C" fn play(name: *const c_char, time_start: u16) {
-    
+    println!("{}", convert_to_string(name));
+    println!("{}", time_start);
 }
 
 #[unsafe(no_mangle)]
@@ -60,12 +69,11 @@ pub extern "C" fn init(name: *const c_char) -> bool {
 
     for device in state::get_devices() {
         if let Ok(device_name) = device.name() && device_name == name {
-            state::set_actual_device(device);
-            break
+            return state::init_stream(device);
         }
     }
 
-    state::is_inited()
+    false
 }
 
 #[unsafe(no_mangle)]
