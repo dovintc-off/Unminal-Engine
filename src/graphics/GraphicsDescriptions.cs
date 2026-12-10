@@ -1,3 +1,6 @@
+// Unminal Engine - Copyright (C) 2026 Dov1ntc
+// Licensed under GNU AGPLv3 with No-Misattribution Addendum
+// See LICENSE file for details.
 namespace Unminal.Graphics;
 
 public enum GraphicsBufferUsage {
@@ -46,3 +49,12 @@ public sealed record GraphicsCapabilities(
     string Version,
     bool DebugOutput
     );
+
+public readonly record struct GraphicsVertexElement(
+    int Location,
+    int ComponentCount,
+    int Offset);
+
+public sealed record GraphicsVertexLayout(
+    int Stride,
+    IReadOnlyList<GraphicsVertexElement> Elements);

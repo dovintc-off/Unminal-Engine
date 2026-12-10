@@ -1,7 +1,11 @@
+// Unminal Engine - Copyright (C) 2026 Dov1ntc
+// Licensed under GNU AGPLv3 with No-Misattribution Addendum
+// See LICENSE file for details.
 namespace Unminal.Graphics;
 
 using Unminal.Graphics.Abstractions;
 using Unminal.Graphics.Backends.OpenGL;
+using Unminal.Graphics.Backends.Vulkan;
 
 public static class Graphics {
     private static IGraphicsDevice? _device;
@@ -19,7 +23,7 @@ public static class Graphics {
         _device = type switch {
             GraphicsType.OpenGL => new GLGraphicsDevice(),
 
-            GraphicsType.Vulkan => throw new NotSupportedException("Vulkan backend is not implemented yet."),
+            GraphicsType.Vulkan => new VulkanGraphicsDevice(),
 
             _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
