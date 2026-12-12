@@ -3,24 +3,12 @@
 // See LICENSE file for details.
 namespace Unminal;
 
-using Unminal.Graphics;
-using EngineMain = Main.Main;
-
+using Unminal.Core.Launch;
+using Unminal.Utils.Localization;
 
 class Program {
     static void Main(string[] args) {
-        GraphicsType type = ParseBackend(args);
-        using var main = new EngineMain(type);
-        main.Run();
-    }
-
-    private static GraphicsType ParseBackend(string[] args) {
-        string? value = args.FirstOrDefault(
-            x => x.StartsWith("--graphics=", StringComparison.OrdinalIgnoreCase)
-            )?.Split('=', 2)[1];
-
-        value ??= Environment.GetEnvironmentVariable("UNMINAL_GRAPHICS");
-
-        return Enum.TryParse<GraphicsType>(value, true, out var type) ? type : GraphicsType.OpenGL;
+        LocalizationManager.SetLanguage("en-EN");
+        LaunchManager.Load(args);
     }
 }

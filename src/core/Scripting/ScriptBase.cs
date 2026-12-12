@@ -13,16 +13,6 @@ public abstract class Script {
         if (Window == null) return;
         Window.Title = value;
     }}
-    public int Width {get => Size.X; protected set {
-            if (value <= 0)
-                throw new ArgumentOutOfRangeException(nameof(Width));
-            Size = new Vector2i(value, Size.Y);
-    }}
-    public int Height {get => Size.Y; protected set {
-            if (value <= 0)
-                throw new ArgumentOutOfRangeException(nameof(Height));
-            Size = new Vector2i(Size.X, value);
-    }}
     public Vector2i Size {get; protected set {
         if (value.X <= 0 || value.Y <= 0)
             throw new ArgumentOutOfRangeException(nameof(value));
@@ -59,44 +49,65 @@ public abstract class Script {
         if (Window == null) return;
         Window.UpdateFrequency = field;
     }}
+    public GraphicsType graphics {get;}
     public Camera? camera { get; set; }
     internal void ApplyWindowSettings() {
         if (Window == null) return;
+
         Window.Title = Name;
-        Window.ClientSize = new Vector2i(Width, Height);
-        Window.IsVisible = IsVisible;
+        Window.ClientSize = Size;
         Window.Location = Location;
+        Window.IsVisible = IsVisible;
+        Window.UpdateFrequency = UpdateFrequency;
+        Window.VSync = IsVsync;
     }
     public Script(WindowSettings? settings = null) {
         settings ??= WindowSettings.Default;
 
         this.Name = settings.Name;
-        this.Width = settings.Width;
-        this.Height = settings.Height;
+        this.Size = settings.Size;
         this.IsVisible = settings.IsVisible;
         this.Location = settings.Location;
         this.IsVsync = settings.IsVsync;
         this.UpdateFrequency = settings.UpdateFrequency;
+        this.graphics = settings.Graphics;
     }
 
     public virtual void Load(Matrix4 initialProjection)  {
         if (camera == null) camera = new Camera(new Vector3(0, 0, 0), -90.0f, 0.0f);
     }
 
-    public virtual void Update() { 
+    public virtual void Update(float dt) { 
         if (Engine.Player.CameraObj == null) return;        
     }
-    public virtual void Draw(){}
+    public virtual void Draw(float dt){}
     public virtual void Unload(){}
 }
 
 public class WindowSettings {
+    public WindowSettings(
+        string name = "game on Unminal Engine(c)",
+        Vector2i? size = null,
+        bool isVisible = true,
+        VSyncType isVsync = VSyncType.off,
+        Vector2i? location = null,
+        int updateFrequency = 60,
+        GraphicsType graphics = GraphicsType.OpenGL
+    ) {
+        Name = name;
+        Size = size ?? new Vector2i(1200, 700);
+        IsVisible = isVisible;
+        IsVsync = isVsync;
+        UpdateFrequency = updateFrequency;
+        Location = location ?? new Vector2i(0, 70);
+        Graphics = graphics;
+    }
+    
     public string Name {get; set;} = "game on Unminal Engine(c)";
-    public int Width {get; set;} = 1200;
-    public int Height {get; set;} = 700;
+    public Vector2i Size = new Vector2i(1200, 700);
     public bool IsVisible {get; set;} = true;
     public VSyncType IsVsync {get; set;} = VSyncType.off;
-    public Vector2i Location {get; set;} = new Vector2i(0, 0);
+    public Vector2i Location {get; set;} = new Vector2i(0, 70);
     public int UpdateFrequency {get; set;} = 60;
     public GraphicsType Graphics {get; set;} = GraphicsType.OpenGL;
     public static WindowSettings Default => new WindowSettings();

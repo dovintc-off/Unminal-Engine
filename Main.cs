@@ -3,12 +3,9 @@
 namespace Unminal.Main;
 
 using System.Diagnostics;
-using Unminal.Core.ObjLoader;
+
 using Unminal.Core.Scripting.Script;
 using Unminal.Graphics;
-using Unminal.Graphics.MeshProgram;
-using Unminal.Graphics.Objects;
-using Unminal.Graphics.ShaderProgram;
 
 public unsafe sealed class Main : IDisposable {
     private readonly GraphicsType _graphicsType;
@@ -17,12 +14,12 @@ public unsafe sealed class Main : IDisposable {
     private bool _running;
     private bool _disposed;
     private double _startTime;
-    private int _targetFPS;
     private int _framebufferWidth;
     private int _framebufferHeight;
-    private string _title = "Unminal Engine";
+    private int _updateFrequency = 60;
+    private bool _graphicsInitialized;
+    private string _title = " ";
     private bool _visible;
-    private GameObject? _cube;
     private VSyncType _vSync = VSyncType.off;
     private double FixedStep = 1.0 / 60.0;
     private double lastTime = GLFW.GetTime();
@@ -82,21 +79,29 @@ public unsafe sealed class Main : IDisposable {
         }
     }
 
-    public int UpdateFrequency { get; set; } = 60;
-
-    public Main(GraphicsType graphicsType) {
-        _graphicsType = graphicsType;
+    public int UpdateFrequency {
+        get => _updateFrequency; 
+        set {
+            if (value <= 0) throw new ArgumentOutOfRangeException(nameof(value));
+            _updateFrequency = value;
+            FixedStep = 1.0 / value;
+        }
     }
 
-    // Compatibility constructor
-    public Main(Script script) : this(GraphicsType.OpenGL) {
-        _pendingScript = script;   
+    public Main(Script script) {
+        _pendingScript = script;
+        _graphicsType = script.graphics;
+        Engine.CurrentWindow = this;
     }
 
     public void OnLoad() {
         ConfigureWindowHints();
-        _window = GLFW.CreateWindow(1280, 720, Title, null, null);
 
+
+        Vector2i size = _pendingScript?.Size ?? new Vector2i(1280, 720);
+        string title = _pendingScript?.Name ?? Title;
+
+        _window = GLFW.CreateWindow(size.X, size.Y, title, null, null);
         if (_window == null) throw new InvalidOperationException("GLFW window creation failed.");
 
         if (_graphicsType == GraphicsType.OpenGL) {
@@ -108,47 +113,50 @@ public unsafe sealed class Main : IDisposable {
         GLFW.GetFramebufferSize(_window, out _framebufferWidth, out _framebufferHeight);
         Graphics.Initialize(_graphicsType, new GraphicsDeviceCreateInfo(
             _framebufferWidth, _framebufferHeight, Engine.DebugMode, (nint)_window));
+        _graphicsInitialized = true;
 
-        CreateCubeTestObject();
+        _pendingScript?.ApplyWindowSettings();
+
         ApplyAspectCorrectViewport(_framebufferWidth, _framebufferHeight);
 
-        VSync = VSyncType.on;
-        IsVisible = true;
         _running = true;
         _startTime = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
-
+        _pendingScript?.Load(new Matrix4());
+        
         RunLoop();   
     }
 
     public void OnUnload() {
         _running = false;
-        if (_cube != null && _graphicsType == GraphicsType.Vulkan)
-            Graphics.Device.WaitIdle();
-        _cube?.Dispose();
-        _cube = null;
-        Graphics.Shutdown();
+
+        if (_graphicsInitialized && _graphicsType == GraphicsType.Vulkan) Graphics.Device.WaitIdle();
+        _pendingScript?.Unload();
+
+        if (_graphicsInitialized) {
+            Graphics.Shutdown();
+            _graphicsInitialized = false;
+        }
         
         if (_window != null) {
             GLFW.DestroyWindow(_window);
             _window = null;
         }
 
+        if (ReferenceEquals(Engine.CurrentWindow, this))
+            Engine.CurrentWindow = null;
+
         GLFW.Terminate();   
     }
 
     public void Update(double dt) {
-        _cube?.Rotate(45f, "y");
-        _cube?.Rotate(45f, "x");
+        Engine.DeltaTime = (float)dt;
+        _pendingScript?.Update((float)dt);
     }
 
     public void Draw(double dt, double alpha) {
-        double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
-        float t = (float)(now - _startTime);
-        Engine.DeltaTime = (float)dt;
-        Graphics.Device.SetClearColor(MathF.Sin(t) * 0.25f + 0.25f, 0.15f, 0.35f, 1f);
-
         Graphics.Device.BeginFrame();
-        _cube?.Draw();
+        // Update Script
+        _pendingScript?.Draw((float)dt);
         Graphics.Device.EndFrame();
         if (_graphicsType == GraphicsType.OpenGL) GLFW.SwapBuffers(_window);
     }
@@ -179,9 +187,11 @@ public unsafe sealed class Main : IDisposable {
     }
 
     private void RunLoop() {
+        lastTime = GLFW.GetTime();
         while (_running && !GLFW.WindowShouldClose(_window)) {
             double curTime = GLFW.GetTime();
             double deltat = curTime - lastTime;
+            lastTime = curTime;
 
             if (deltat > 0.25) deltat = 0.25f;
 
@@ -193,7 +203,7 @@ public unsafe sealed class Main : IDisposable {
             }
 
             double alpha = accumulator / FixedStep;
-            Draw(FixedStep, alpha);
+            Draw(deltat, alpha);
 
             GLFW.PollEvents();
             GLFW.GetFramebufferSize(_window, out int width, out int height);
@@ -206,22 +216,6 @@ public unsafe sealed class Main : IDisposable {
                 ApplyAspectCorrectViewport(width, height);
             }
         }
-    }
-
-    private void CreateCubeTestObject() {
-        const string cubePath = @"C:\src\cs\Unminal-Engine\dev\cube.obj";
-
-        using FileStream cubeStream = File.OpenRead(cubePath);
-        ObjModel model = ObjLoader.Load(cubeStream);
-        Mesh mesh = new(model.Vertices, model.Indices, [3, 3]);
-
-        string shaderPrefix = _graphicsType == GraphicsType.Vulkan ? "vk-main" : "gl-main";
-        string shaderDirectory = @"C:\src\cs\Unminal-Engine\Assets\shaders";
-        using FileStream vertexStream = File.OpenRead(Path.Combine(shaderDirectory, $"{shaderPrefix}.vert"));
-        using FileStream fragmentStream = File.OpenRead(Path.Combine(shaderDirectory, $"{shaderPrefix}.frag"));
-        Shader shader = new(vertexStream, fragmentStream);
-        _cube = new GameObject(mesh, shader);
-        _cube.ApplyTransformToMesh = true;
     }
 
     private void ApplyAspectCorrectViewport(int width, int height) {

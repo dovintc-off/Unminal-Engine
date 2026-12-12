@@ -2,30 +2,7 @@
 // Licensed under GNU AGPLv3 with No-Misattribution Addendum
 // See LICENSE file for details.
 namespace Unminal.Core.Launch;
-using System.Runtime.CompilerServices;
 using System.Reflection;
-public abstract class LaunchOptionBase {
-    public abstract string[] Names {get;}
-    public abstract string Desc {get;}
-    public virtual bool RunEngine => false;
-    public virtual int ArgsNeed => 0;
-    // Чем больше тем команда будут выполняться первее в очереди
-    public virtual int Priority => 0;
-    public virtual void Info(string msg, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) => Log.Create(Log.LogType.INFO, msg, file:file, line:line);
-    public virtual void Error<TException>(string msg, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) where TException : Exception {
-        Log.Create(Log.LogType.ERROR, msg, file:file, line:line);
-        // Вызываем именно ту ошибку которую передал пользователь
-        throw Activator.CreateInstance(typeof(TException), msg) as Exception ?? new Exception(msg);
-    }
-    public virtual void Error(string msg, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) {
-        Log.Create(Log.LogType.ERROR, msg, file:file, line:line);
-    }
-    public virtual void Exit(string? msg, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0) {
-        Log.Create(Log.LogType.WARNING, msg ?? "Exited without message", file:file, line:line);
-        Environment.Exit(0);
-    }
-    public abstract void Execute(string[]? args);
-}
 
 public static class LaunchManager {
     private static readonly Dictionary<string, LaunchOptionBase> _commandMap = new(StringComparer.OrdinalIgnoreCase);
@@ -42,7 +19,7 @@ public static class LaunchManager {
             Log.Create(Log.LogType.WARNING, "Загрузка уже выполнена"); 
             return; 
         }
-        _args = args.Skip(1).ToArray();
+        _args = args;
         var baseType = typeof(LaunchOptionBase);
         var assembly = Assembly.GetAssembly(baseType)!;
         // Ищем все классы унаследовавшие CliCommandBase

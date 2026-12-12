@@ -58,8 +58,8 @@ public class LuaScriptAdapter : Script {
         }
     }
 
-    public override void Update() {
-        base.Update();
+    public override void Update(float dt) {
+        base.Update(dt);
         if (_lua == null || _fnUpdate == null) return;
 
         try {
@@ -70,7 +70,7 @@ public class LuaScriptAdapter : Script {
         }
     }
 
-    public override void Draw() {
+    public override void Draw(float dt) {
         if (_lua == null || _fnDraw == null) return;
         try {
             _fnDraw.Call();
