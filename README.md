@@ -5,7 +5,7 @@
 [![Rust](https://img.shields.io/badge/Rust-Language-DEA584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Windows](https://img.shields.io/badge/Windows-10%2B-0078D6)](https://www.microsoft.com/windows)
 
-# **Unminal Engine**
+# **Unminal Engine (Archived until better times.)**
 
 ### **> !The project is still in development! <**
 
