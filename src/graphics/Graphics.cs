@@ -34,6 +34,13 @@ public static class Graphics {
         _initialized = true;
     }
 
+    public static void Clear(Vector4 color) {
+        if (_device == null) return;
+        _device.SetClearColor(color.X, color.Y, color.Z, color.W);
+    }
+
+    public static void Clear(Vector3 color) => Clear(new Vector4(color, 1));
+
     public static void Shutdown() {
         if (!_initialized) return;
         _device?.Dispose();

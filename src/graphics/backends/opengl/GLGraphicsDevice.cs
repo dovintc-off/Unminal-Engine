@@ -69,14 +69,14 @@ public sealed class GLGraphicsDevice : IGraphicsDevice {
 
     public void SetVSync(VSyncType type){
         bool _isAdaptiveVSyncSupported = GLFW.ExtensionSupported("WGL_EXT_swap_control_tear") || GLFW.ExtensionSupported("GLX_EXT_swap_control_tear");
-        if (_isAdaptiveVSyncSupported) {
-            int interval = type switch {
-                VSyncType.on => 1,
-                VSyncType.adaptive => -1,
-                _ => 0
-            };
-            GLFW.SwapInterval(interval);
-        }
+        int interval = type switch {
+            VSyncType.on => 1,
+            VSyncType.off => 0,
+            VSyncType.adaptive => _isAdaptiveVSyncSupported ? -1 : 1,
+            _ => 1
+        };
+        GLFW.SwapInterval(interval);
+        vSync = type;
     }
 
     public IGraphicsCommandList CreateCommandList() {

@@ -24,6 +24,9 @@ public unsafe sealed class Main : IDisposable {
     private double FixedStep = 1.0 / 60.0;
     private double lastTime = GLFW.GetTime();
     private double accumulator = 0.0;
+    private double _fpsTimer;
+    private int _fpsFrames;
+    private bool _framebufferUnavailable;
 
     public nint NativeWindow => (nint)_window;
     public string Title {
@@ -156,7 +159,7 @@ public unsafe sealed class Main : IDisposable {
     public void Draw(double dt, double alpha) {
         Graphics.Device.BeginFrame();
         // Update Script
-        _pendingScript?.Draw((float)dt);
+        // _pendingScript?.Draw((float)dt);
         Graphics.Device.EndFrame();
         if (_graphicsType == GraphicsType.OpenGL) GLFW.SwapBuffers(_window);
     }
@@ -188,6 +191,9 @@ public unsafe sealed class Main : IDisposable {
 
     private void RunLoop() {
         lastTime = GLFW.GetTime();
+        _fpsTimer = lastTime;
+        _fpsFrames = 0;
+
         while (_running && !GLFW.WindowShouldClose(_window)) {
             double curTime = GLFW.GetTime();
             double deltat = curTime - lastTime;
@@ -205,11 +211,39 @@ public unsafe sealed class Main : IDisposable {
             double alpha = accumulator / FixedStep;
             Draw(deltat, alpha);
 
+            _fpsFrames++;
+            double fpsNow = GLFW.GetTime();
+            double fpsElapsed = fpsNow - _fpsTimer;
+            if (fpsElapsed >= 1.0) {
+                double fps = _fpsFrames / fpsElapsed;
+                double frameTimeMs = 1000.0 / fps;
+                System.Console.WriteLine(
+                    $"Graphics: {_graphicsType}; VSync: {Graphics.Device.vSync}; " +
+                    $"FPS: {fps:F1}; Frame time: {frameTimeMs:F2} ms");
+                _fpsTimer = fpsNow;
+                _fpsFrames = 0;
+            }
+
             GLFW.PollEvents();
             GLFW.GetFramebufferSize(_window, out int width, out int height);
 
-            if (width <= 0 || height <= 0) continue;
+            if (width <= 0 || height <= 0) {
+                if (!_framebufferUnavailable) {
+                    System.Console.WriteLine(
+                        $"Framebuffer unavailable: {width}x{height}; rendering is paused.");
+                    _framebufferUnavailable = true;
+                }
+                continue;
+            }
+
+            if (_framebufferUnavailable) {
+                System.Console.WriteLine(
+                    $"Framebuffer restored: {width}x{height}; rendering resumed.");
+                _framebufferUnavailable = false;
+            }
+
             if (width != _framebufferWidth || height != _framebufferHeight) {
+                System.Console.WriteLine($"Framebuffer resize: {width}x{height}");
                 _framebufferWidth = width;
                 _framebufferHeight = height;
                 Graphics.Device.Resize(width, height);

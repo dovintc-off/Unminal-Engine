@@ -36,19 +36,20 @@ public class Developer : LaunchOptionBase {
 
 public class Game1 : Script {
     private GameObject? _cube;
-    public Game1(GraphicsType graphics) : base(new WindowSettings(graphics: graphics)) {}
+    public Game1(GraphicsType graphics) : base(new WindowSettings(graphics: graphics, vsync: VSyncType.on)) {}
     public override void Load(Matrix4 initialProjection) {
         base.Load(initialProjection);
         CreateCubeTestObject();
     }
     public override void Update(float dt) {
         base.Update(dt);
-        _cube?.Rotate(45f, "y");
-        _cube?.Rotate(45f, "x");
+        // _cube?.Rotate(45f, "y");
+        // _cube?.Rotate(45f, "x");
     }
     public override void Draw(float dt) {
         base.Draw(dt);
-        _cube?.Draw();
+        // Graphics.Graphics.Clear(new Vector3(1, 0, 1));
+        // _cube?.Draw();
     }
     public override void Unload() {
         base.Unload();
@@ -56,18 +57,18 @@ public class Game1 : Script {
         _cube = null;
     }
     private void CreateCubeTestObject() {
-        const string cubePath = @"C:\src\cs\Unminal-Engine\dev\cube.obj";
+        string cubePath = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "cube.obj");
 
         using FileStream cubeStream = File.OpenRead(cubePath);
         ObjModel model = ObjLoader.ObjLoader.Load(cubeStream);
         Mesh mesh = new(model.Vertices, model.Indices, [3, 3]);
 
         string shaderPrefix = graphics == GraphicsType.Vulkan ? "vk-main" : "gl-main";
-        string shaderDirectory = @"C:\src\cs\Unminal-Engine\Assets\shaders";
+        string shaderDirectory = Path.GetDirectoryName(Environment.ProcessPath)!;
         using FileStream vertexStream = File.OpenRead(Path.Combine(shaderDirectory, $"{shaderPrefix}.vert"));
         using FileStream fragmentStream = File.OpenRead(Path.Combine(shaderDirectory, $"{shaderPrefix}.frag"));
         Shader shader = new(vertexStream, fragmentStream);
         _cube = new GameObject(mesh, shader);
-        _cube.ApplyTransformToMesh = true;
+        _cube.ApplyTransformToMesh = false;
     }
 }

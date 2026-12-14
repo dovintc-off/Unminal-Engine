@@ -30,7 +30,7 @@ public abstract class Script {
         if (Window == null) return;
         Window.Location = value;
     }}
-    public VSyncType IsVsync {get; protected set {
+    public VSyncType Vsync {get; protected set {
         field = value;
         if (Window == null) return;
         if (value == VSyncType.on) {
@@ -59,7 +59,7 @@ public abstract class Script {
         Window.Location = Location;
         Window.IsVisible = IsVisible;
         Window.UpdateFrequency = UpdateFrequency;
-        Window.VSync = IsVsync;
+        Window.VSync = Vsync;
     }
     public Script(WindowSettings? settings = null) {
         settings ??= WindowSettings.Default;
@@ -68,7 +68,7 @@ public abstract class Script {
         this.Size = settings.Size;
         this.IsVisible = settings.IsVisible;
         this.Location = settings.Location;
-        this.IsVsync = settings.IsVsync;
+        this.Vsync = settings.Vsync;
         this.UpdateFrequency = settings.UpdateFrequency;
         this.graphics = settings.Graphics;
     }
@@ -89,7 +89,7 @@ public class WindowSettings {
         string name = "game on Unminal Engine(c)",
         Vector2i? size = null,
         bool isVisible = true,
-        VSyncType isVsync = VSyncType.off,
+        VSyncType vsync = VSyncType.off,
         Vector2i? location = null,
         int updateFrequency = 60,
         GraphicsType graphics = GraphicsType.OpenGL
@@ -97,7 +97,7 @@ public class WindowSettings {
         Name = name;
         Size = size ?? new Vector2i(1200, 700);
         IsVisible = isVisible;
-        IsVsync = isVsync;
+        Vsync = vsync;
         UpdateFrequency = updateFrequency;
         Location = location ?? new Vector2i(0, 70);
         Graphics = graphics;
@@ -106,7 +106,7 @@ public class WindowSettings {
     public string Name {get; set;} = "game on Unminal Engine(c)";
     public Vector2i Size = new Vector2i(1200, 700);
     public bool IsVisible {get; set;} = true;
-    public VSyncType IsVsync {get; set;} = VSyncType.off;
+    public VSyncType Vsync {get; set;} = VSyncType.off;
     public Vector2i Location {get; set;} = new Vector2i(0, 70);
     public int UpdateFrequency {get; set;} = 60;
     public GraphicsType Graphics {get; set;} = GraphicsType.OpenGL;
